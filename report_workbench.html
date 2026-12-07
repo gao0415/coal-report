@@ -7069,6 +7069,107 @@ function updatePeriodBadge() {
     : (reportData && reportData.period) ? reportData.period : '未设置期号';
   el.textContent = p;
 }
+// ===== 坚果云自动备份（打开工作台即检测/启动客户端，保存后自动推送到同步目录）=====
+var _autoSyncTimer = null;
+var _autoSyncBadge = null;
+function _ensureAutoSyncBadge() {
+  var el = document.getElementById('auto-sync-badge');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'auto-sync-badge';
+  (document.body || document.documentElement).appendChild(el);
+  _autoSyncBadge = el;
+  return el;
+}
+function _setAutoSyncBadge(state, msg) {
+  var el = _ensureAutoSyncBadge();
+  el.textContent = msg;
+  var styles = {
+    saved: 'background:#e8f5e9;color:#256029;',
+    syncing: 'background:#e3f2fd;color:#1565c0;',
+    error: 'background:#ffebee;color:#c62828;',
+    off: 'background:#fff3e0;color:#e65100;',
+    idle: 'background:#f5f5f5;color:#616161;'
+  };
+  el.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99999;padding:5px 10px;border-radius:14px;font-size:12px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.18);max-width:280px;' + (styles[state] || styles.idle);
+}
+// 推送当前数据到坚果云同步目录（notify=true 时弹成功提示）
+function autoCloudSync(persistent, notify) {
+  if (!persistent) return Promise.resolve(false);
+  if (_autoSyncTimer) clearTimeout(_autoSyncTimer);
+  return new Promise(function (resolve) {
+    _autoSyncTimer = setTimeout(function () {
+      _setAutoSyncBadge('syncing', '云备份：同步中…');
+      fetch('/api/autosave', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(persistent)
+      }).then(function (r) { return r.json(); }).then(function (res) {
+        if (res && res.ok) {
+          _setAutoSyncBadge('saved', '云备份：已保存 ' + res.time);
+          if (notify) showToast('坚果云已就绪，数据已自动保存（' + res.time + '）', 'success', 4000);
+          resolve(true);
+        } else {
+          var why = (res && res.msg) || '未知错误';
+          _setAutoSyncBadge('error', '云备份失败：' + why);
+          if (notify) showToast('自动备份失败：' + why, 'error', 6000);
+          resolve(false);
+        }
+      }).catch(function (e) {
+        _setAutoSyncBadge('error', '云备份失败：' + e.message);
+        if (notify) showToast('自动备份失败：' + e.message, 'error', 6000);
+        resolve(false);
+      });
+    }, notify ? 100 : 2500);
+  });
+}
+function _waitReportReady(cb, tries) {
+  tries = tries || 0;
+  var ok = false;
+  try { ok = !!(reportData && reportData.chapters && reportData.chapters.length > 0); } catch (e) {}
+  if (ok || tries > 12) { cb(ok); return; }
+  setTimeout(function () { _waitReportReady(cb, tries + 1); }, 600);
+}
+// 打开工作台时：检测坚果云，未运行则尝试启动；成功后立即备份一次
+function ensureNutstoreOnOpen() {
+  fetch('/api/sync/status').then(function (r) { return r.json(); }).then(function (st) {
+    if (!st || !st.running) {
+      return fetch('/api/sync/start', { method: 'POST' }).then(function (r) { return r.json(); });
+    }
+    return { ok: true, running: true, msg: 'already running' };
+  }).then(function (res) {
+    if (!res || !res.running) {
+      _setAutoSyncBadge('off', '云备份：坚果云未启动');
+      var msg = '坚果云未启动，自动备份暂不可用。\n' + ((res && res.msg) || '') + '\n\n请手动启动坚果云客户端并登录，然后刷新工作台。';
+      if (typeof customConfirm === 'function') {
+        customConfirm(msg, '坚果云未启动').then(function () { showToast('请手动启动坚果云后刷新页面', 'warning', 6000); });
+      } else {
+        showToast(msg, 'error', 8000);
+      }
+      return;
+    }
+    _setAutoSyncBadge('syncing', '云备份：坚果云已就绪，正在保存…');
+    _waitReportReady(function (ready) {
+      if (!ready) { showToast('报告数据尚未加载完成，请稍后手动保存一次', 'warning', 5000); return; }
+      try {
+        var p = buildPersistentReport();
+        if (p && typeof p.then === 'function') {
+          p.then(function (persistent) { autoCloudSync(persistent, true); }).catch(function () { autoCloudSync(reportData, true); });
+        } else {
+          autoCloudSync(p || reportData, true);
+        }
+      } catch (e) { autoCloudSync(reportData, true); }
+    });
+  }).catch(function (e) {
+    _setAutoSyncBadge('error', '云备份检测失败：' + e.message);
+    showToast('坚果云状态检测失败：' + e.message, 'error', 6000);
+  });
+}
+if (document.readyState === 'complete') {
+  setTimeout(ensureNutstoreOnOpen, 1200);
+} else {
+  window.addEventListener('load', function () { setTimeout(ensureNutstoreOnOpen, 1200); });
+}
+
 function saveData() {
   _unsavedDirty = false; // v2.10.0 F3：开始持久化即视为已保存
 
@@ -7091,6 +7192,7 @@ function saveData() {
       updateSaveStatus('saved', '已保存 ' + time);
       updatePeriodBadge(); // v2.39：保存后同步顶栏当前期号
       backupNow(); // U6: 每次保存成功后自动入备份库（节流）
+      autoCloudSync(persistent); // 坚果云自动备份（静默 2.5s 防抖，不阻塞编辑）
       // 快速缓存：尽力写入 localStorage（引用化副本体积小，通常可写入）
       try {
         const _cacheJson = JSON.stringify(persistent);
