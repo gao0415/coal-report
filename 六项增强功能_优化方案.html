@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>六项增强功能 优化方案 · 专家团研讨</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #131b2e; --panel2: #0f1729; --line: #24304a;
+    --txt: #dbe7f5; --sub: #8fa3bf; --muted: #5f7396;
+    --cy: #00d4ff; --gr: #52c41a; --or: #ff9f43; --rd: #ff5c5c; --pu: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--txt); font-family: "Microsoft YaHei", "PingFang SC", sans-serif; line-height: 1.75; padding: 32px 20px 60px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 26px; color: #fff; margin-bottom: 6px; }
+  .sub { color: var(--sub); font-size: 14px; margin-bottom: 28px; }
+  h2 { font-size: 20px; color: var(--cy); margin: 36px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 16px; color: #fff; margin: 22px 0 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
+  .card2 { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+  .tag { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-right: 6px; vertical-align: 1px; }
+  .tag-cy { background: rgba(0,212,255,.14); color: var(--cy); border: 1px solid rgba(0,212,255,.35); }
+  .tag-gr { background: rgba(82,196,26,.12); color: var(--gr); border: 1px solid rgba(82,196,26,.35); }
+  .tag-or { background: rgba(255,159,67,.12); color: var(--or); border: 1px solid rgba(255,159,67,.35); }
+  .tag-rd { background: rgba(255,92,92,.12); color: var(--rd); border: 1px solid rgba(255,92,92,.35); }
+  .tag-pu { background: rgba(167,139,250,.12); color: var(--pu); border: 1px solid rgba(167,139,250,.35); }
+  ul, ol { padding-left: 22px; margin: 8px 0; }
+  li { margin: 5px 0; }
+  p { margin: 8px 0; }
+  .tip { background: rgba(0,212,255,.06); border-left: 3px solid var(--cy); padding: 10px 14px; border-radius: 6px; margin: 12px 0; color: var(--sub); font-size: 13.5px; }
+  .warn { background: rgba(255,92,92,.06); border-left: 3px solid var(--rd); padding: 10px 14px; border-radius: 6px; margin: 12px 0; color: var(--sub); font-size: 13.5px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--panel2); color: var(--cy); font-weight: 600; }
+  .round { display: flex; gap: 12px; margin: 16px 0; }
+  .round-num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,212,255,.12); border: 1px solid rgba(0,212,255,.4); color: var(--cy); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+  .round-body { flex: 1; }
+  .round-title { font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .role { display: inline-block; font-size: 11.5px; color: var(--pu); border: 1px solid rgba(167,139,250,.3); border-radius: 4px; padding: 0 6px; margin-right: 6px; }
+  .phase { display: inline-block; font-size: 11.5px; color: var(--gr); border: 1px solid rgba(82,196,26,.3); border-radius: 4px; padding: 0 6px; margin-right: 6px; }
+  .q { background: rgba(255,159,67,.06); border: 1px solid rgba(255,159,67,.25); border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
+  .q b { color: var(--or); }
+  code { background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.2); padding: 1px 6px; border-radius: 4px; font-size: 12.5px; color: var(--cy); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>六项增强功能 优化方案</h1>
+<div class="sub">煤炭行业报告工作台 · 专家团研讨纪要（需求·产品·架构·UX·测试 五视角） · 2026-09-26 · v1.0</div>
+
+<h2>0. 需求总览</h2>
+<div class="card">
+<p>基于工作台现状（富文本一体化 M1–M4 / 数据图表 / 图片库 / 新闻章 / 来源内容块 v2.9.3），新增六项功能：</p>
+<table>
+  <tr><th style="width:22%">功能</th><th>一句话价值</th></tr>
+  <tr><td><b>F1 一键新期框架</b></td><td>每月新一期报告 30 秒起稿（模板生成封面/目录/章节骨架）</td></tr>
+  <tr><td><b>F2 期号存档与切换</b></td><td>历史期号归档、随时切换查看，避免每月覆盖丢失</td></tr>
+  <tr><td><b>F3 来源内容全局管理</b></td><td>跨章节汇总来源内容，按来源去重、复用、一键插入</td></tr>
+  <tr><td><b>F4 章节字数预算</b></td><td>每章设定目标字数，进度条提示，控制报告篇幅</td></tr>
+  <tr><td><b>F5 重复内容检测</b></td><td>跨章节发现重复段落/来源，提示合并清理</td></tr>
+  <tr><td><b>F6 图表模板库</b></td><td>常用图表样式一键复用，图表生成更快更统一</td></tr>
+</table>
+<div class="tip">六项均为既有能力的「内聚增强」，不改变报告预览/打印样式（冻结约束），不新增外部依赖。</div>
+</div>
+
+<h2>1. 专家团讨论纪要</h2>
+
+<div class="round">
+  <div class="round-num">1</div>
+  <div class="round-body">
+    <div class="round-title">需求澄清：六项之间的关系</div>
+    <p><span class="role">需求分析师</span> 六项围绕用户「每月一期报告」主循环展开：<b>F1+F2 管「期」</b>（起稿与归档）、<b>F3+F5 管「内容资产」</b>（来源复用与去重）、<b>F4 管「篇幅」</b>、<b>F6 管「图表效率」</b>。F1 与 F2 天然联动：一键新期时应自动把当前期入档。</p>
+    <p><span class="role">产品经理</span> 约束确认：全部为本地单文件应用内能力，存储复用 IndexedDB/localStorage；不引入网络、登录、多人协作。</p>
+  </div>
+</div>
+
+<div class="round">
+  <div class="round-num">2</div>
+  <div class="round-body">
+    <div class="round-title">架构讨论：存储与数据模型</div>
+    <p><span class="role">架构师</span> F2 需要「多期并存」：新增独立存储键 <code>coal_report_workbench_archives</code>（IndexedDB 列表，每期一条 <code>{issue, year, month, savedAt, data}</code>）。当前报告数据 <code>reportData</code> 仍是「当前期」工作区，切换期 = 整份替换工作区（进历史栈，可撤销）。F6 模板库同样独立键 <code>coal_report_workbench_chart_templates</code>。</p>
+    <p><span class="role">测试工程师</span> 风险点：期号切换涉及整份数据替换，需确认「未保存修改」提示与撤销行为；存档数据量随期数增长，需控制体积（JSON 全量，一期约百 KB，可接受）。</p>
+  </div>
+</div>
+
+<div class="round">
+  <div class="round-num">3</div>
+  <div class="round-body">
+    <div class="round-title">交互讨论：入口统一到「更多」菜单</div>
+    <p><span class="role">UX 设计师</span> 六项均为低频管理操作，统一入口「更多」下拉菜单：<b>一键新期</b>（醒目主按钮）、<b>期号存档</b>、<b>来源内容管理</b>、<b>重复内容检测</b>、<b>图表模板库</b>（图表模块内入口）。章节字数预算直接挂在章节卡片进度条上（与完成度并存）。</p>
+    <p><span class="role">架构师</span> 字数预算数据 <code>ch.wordTarget</code> 为可选字段（<code>normalizeReportData</code> 兜底），不破坏旧数据。</p>
+  </div>
+</div>
+
+<div class="round">
+  <div class="round-num">4</div>
+  <div class="round-body">
+    <div class="round-title">风险与分期</div>
+    <ul>
+      <li><b>F5 重复检测</b>：全量两两比较 O(n²)，用「文本归一化 + 哈希分组」把比较限制在组内；阈值默认 95%；只读检测 + 手动删除，不做自动合并。</li>
+      <li><b>F3 来源管理</b>：删除/移动需跨章节定位块，依赖来源块的 <code>blockId</code> 索引；第一版支持「查看/搜索/复制插入/移动到章节」，不做自动去重合并。</li>
+      <li><b>分期实施</b>：<span class="phase">一期</span> F1+F2（关联紧密）；<span class="phase">二期</span> F4+F5；<span class="phase">三期</span> F3+F6。每期回归 + 备份。</li>
+    </ul>
+  </div>
+</div>
+
+<h2>2. 逐项方案详设</h2>
+
+<h3>F1 一键新期框架 <span class="phase">一期</span></h3>
+<div class="card">
+<p><b>入口</b>：更多菜单「一键新期」（主按钮样式）。</p>
+<p><b>流程</b>：</p>
+<ol>
+  <li>确认弹窗：选择生成方式 <b>「清空内容保留结构（推荐）」</b> 或 <b>「完整复制当前期」</b>；</li>
+  <li>自动入档当前期（联动 F2，当前数据存入期号存档）；</li>
+  <li>生成新期工作区：复制当前报告的章节/小节骨架（或全部），清空内容块（文字/来源/新闻/图片/表格），<b>期号自动 +1</b>（第 13 期 → 第 14 期），年份/月份按当前时间推进；</li>
+  <li>保留样式设置（页面间距/字体等全部沿用）与链接库。</li>
+</ol>
+<p><b>数据</b>：<code>reportData.cover.issue/year/month</code> 自动更新；历史栈支持 Ctrl+Z 撤销「一键新期」。</p>
+<div class="tip">模板机制复用现有「保存为模板 / 加载示例数据」链路思路，但直接作用于当前工作区，一步到位。</div>
+</div>
+
+<h3>F2 期号存档与切换 <span class="phase">一期</span></h3>
+<div class="card">
+<p><b>入口</b>：更多菜单「期号存档」。</p>
+<p><b>能力</b>：</p>
+<ul>
+  <li><b>自动存档</b>：一键新期时当前期自动入档；另提供「存档当前期」按钮（覆盖式更新该期存档）；</li>
+  <li><b>期号列表</b>：按期号倒序展示（期号 + 年份月份 + 存档时间 + 章节数/字数摘要），可搜索；</li>
+  <li><b>切换</b>：选择某期 → 确认（若有未保存修改先提示）→ 整份替换工作区（进历史栈，可撤销）；</li>
+  <li><b>删除</b>：删除某期存档（确认弹窗）。</li>
+</ul>
+<p><b>存储</b>：IndexedDB <code>coal_report_workbench_archives</code>；不占用当前工作区存储键。</p>
+</div>
+
+<h3>F3 来源内容全局管理 <span class="phase">三期</span></h3>
+<div class="card">
+<p><b>入口</b>：更多菜单「来源内容管理」。</p>
+<p><b>能力</b>：</p>
+<ul>
+  <li><b>跨章节汇总</b>：列出全部来源内容块（标题/来源/链接/段落数/所属章节）；</li>
+  <li><b>搜索筛选</b>：按关键词（标题/来源/链接）、按章节过滤；</li>
+  <li><b>去重视角</b>：相同链接出现多次 → 显示重复次数徽标；</li>
+  <li><b>操作</b>：定位（跳转编辑区）、<b>复制插入</b>（插入到指定章节小节）、<b>移动到章节</b>（跨章节迁移，确认）；不做自动合并。</li>
+</ul>
+<p><b>数据</b>：遍历现有 <code>source</code> 块实时汇总，无新存储；复制 = 深拷贝块插入目标小节。</p>
+</div>
+
+<h3>F4 章节字数预算 <span class="phase">二期</span></h3>
+<div class="card">
+<p><b>入口</b>：章节卡片标题栏（齿轮菜单或标题右侧小按钮）。</p>
+<p><b>能力</b>：</p>
+<ul>
+  <li>章节卡片新增<b>字数目标</b>设置（输入框，单位：字）；</li>
+  <li>章节卡片下方显示「当前 X,XXX / 目标 X,XXX 字」+ 进度条：<span class="tag tag-gr">达标（绿）</span> <span class="tag tag-or">接近（橙，≥80%）</span> <span class="tag tag-rd">超出（红，>100%）</span>；</li>
+  <li>当前字数 = 该章全部块文字（正文/标题/来源内容/表格/图注）字数合计，随编辑实时更新；</li>
+  <li>数据：<code>ch.wordTarget</code> 可选字段，旧章节无目标则不显示预算条。</li>
+</ul>
+</div>
+
+<h3>F5 重复内容检测 <span class="phase">二期</span></h3>
+<div class="card">
+<p><b>入口</b>：更多菜单「重复内容检测」。</p>
+<p><b>能力</b>：</p>
+<ul>
+  <li>扫描全部正文块（p / source 正文 / 新闻正文）与表格单元格；</li>
+  <li>文本归一化（去空白/标点/大小写）后哈希分组，组内两两比较相似度（默认阈值 95%）；</li>
+  <li>结果列表：每组显示「重复 N 处」+ 位置（章节/小节）+ 内容预览（截断），可<b>定位</b>到编辑区、可<b>删除</b>多余项（确认弹窗，保留第一处）；</li>
+  <li>只读检测 + 手动处理，不做自动合并；大报告（>500 块）分片扫描防卡顿。</li>
+</ul>
+</div>
+
+<h3>F6 图表模板库 <span class="phase">三期</span></h3>
+<div class="card">
+<p><b>入口</b>：数据图表模块内「模板」按钮。</p>
+<p><b>能力</b>：</p>
+<ul>
+  <li><b>保存模板</b>：当前图表的样式配置（图表类型/配色/标题/图例/坐标轴/数据标签等，<b>不含数据</b>）存为命名模板；</li>
+  <li><b>从模板新建</b>：新建图表时选择模板 → 一键套用样式，仅需填数据；</li>
+  <li><b>模板管理</b>：列表 / 预览缩略 / 重命名 / 删除；</li>
+  <li>存储：IndexedDB <code>coal_report_workbench_chart_templates</code>；模板跨报告期可用。</li>
+</ul>
+</div>
+
+<h2>3. 兼容与风险控制</h2>
+<div class="card">
+<ul>
+  <li><b>冻结约束</b>：全部功能不触碰预览/打印样式（页面间距、字体、段前段后、目录）；</li>
+  <li><b>旧数据</b>：<code>ch.wordTarget</code> 等新字段可选，<code>normalizeReportData</code> 兜底；</li>
+  <li><b>存储隔离</b>：当前工作区（<code>reportData</code>）、期号存档、图表模板三套存储互不干扰；</li>
+  <li><b>撤销</b>：一键新期 / 期号切换 / 全局操作全部进历史栈（Ctrl+Z 可回退）；</li>
+  <li><b>回归</b>：每期开发后跑 <code>regress_static.py</code>（53 项基线）+ 浏览器实测，备份命名 <code>v2.9.4/5/6_20260926_功能名.html</code>。</li>
+</ul>
+</div>
+
+<h2>4. 实施分期</h2>
+<table>
+  <tr><th>分期</th><th>功能</th><th>交付要点</th></tr>
+  <tr><td><b>一期</b></td><td>F1 一键新期 + F2 期号存档切换</td><td>新期 30 秒起稿；历史期号可切换查看</td></tr>
+  <tr><td><b>二期</b></td><td>F4 章节字数预算 + F5 重复内容检测</td><td>篇幅可控；重复内容可定位清理</td></tr>
+  <tr><td><b>三期</b></td><td>F3 来源内容管理 + F6 图表模板库</td><td>来源资产复用；图表样式一键套用</td></tr>
+</table>
+
+<h2>5. 待确认问题</h2>
+<div class="q"><b>Q1（F1）</b> 一键新期默认「清空内容保留结构」（章节/小节骨架保留、文字与来源/图表清空，期号自动 +1）。是否认可？</div>
+<div class="q"><b>Q2（F2）</b> 一键新期时<b>自动存档当前期</b>，另提供手动「存档当前期」；切换期号会整份替换工作区（可撤销）。是否认可？</div>
+<div class="q"><b>Q3（F3）</b> 来源内容管理支持查看/搜索/去重标记/复制插入/移动到章节，<b>不做自动合并</b>。是否认可？</div>
+<div class="q"><b>Q4（F5）</b> 重复检测阈值默认 95%，只检测 + 手动删除，不自动合并。是否认可？</div>
+<div class="q"><b>Q5（F6）</b> 图表模板只保存样式配置（不含数据），跨报告期可用。是否认可？</div>
+<div class="q"><b>Q6（分期）</b> 按「一期 F1+F2 / 二期 F4+F5 / 三期 F3+F6」三批交付，还是希望一次全部开发？<b>推荐分批（每批回归+备份，风险可控）</b>。</div>
+
+<div class="tip">请确认 Q1–Q6（默认按推荐口径）。确认后按分期开始开发。</div>
+
+</div>
+</body>
+</html>

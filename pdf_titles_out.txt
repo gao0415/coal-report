@@ -1,0 +1,5 @@
+﻿p4 | 1.1 宏观经济环境 | font=MicrosoftYaHeiUI | size=18.0 | color=#221f1f | x0=235.0 | y0=170.1
+p4 | 1.1.1 规模以上工业增加值 | font=SimHei | size=11.0 | color=#243e8e | x0=86.5 | y0=306.0
+p7 | 房地产开发投资完成情况 | font=SimHei | size=11.0 | color=#221f1f | x0=73.7 | y0=303.3
+p7 | 新建商品房销售和待售情况 | font=SimHei | size=11.0 | color=#221f1f | x0=73.7 | y0=656.5
+p9 | 1.1.6 全国工业生产者出厂价格 | font=SimHei | size=11.0 | color=#243e8e | x0=73.7 | y0=486.0

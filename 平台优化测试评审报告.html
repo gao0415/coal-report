@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D1421'/%3E%3Cpath d='M14 44h36v6H14z' fill='%2300D4FF'/%3E%3Crect x='20' y='24' width='6' height='14' rx='2' fill='%2300D4FF'/%3E%3Crect x='29' y='18' width='6' height='20' rx='2' fill='%233B82F6'/%3E%3Crect x='38' y='28' width='6' height='10' rx='2' fill='%238B5CF6'/%3E%3C/svg%3E">
+<title>煤炭工作台 · 平台优化测试评审报告</title>
+<style>
+:root{--bg:#0d1421;--panel:#111a2e;--panel2:#0f1827;--border:rgba(0,212,255,0.16);--txt:#e8f0fe;--sub:#aeb9cf;--dim:#6b84ad;--cyan:#00d4ff;--blue:#3b82f6;--green:#52c41a;--orange:#f59e0b;--red:#ea6668;--purple:#8b5cf6;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;padding:32px 20px;}
+.wrap{max-width:1080px;margin:0 auto;}
+.header{text-align:center;padding:36px 20px 28px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(135deg,rgba(0,212,255,0.08),rgba(59,130,246,0.05));margin-bottom:28px;}
+.header h1{font-size:26px;letter-spacing:1px;margin-bottom:8px;}
+.header .sub{color:var(--sub);font-size:13px;}
+.score-row{display:flex;gap:16px;justify-content:center;align-items:center;margin-top:20px;flex-wrap:wrap;}
+.score-big{font-size:52px;font-weight:800;color:var(--cyan);line-height:1;}
+.score-tag{padding:6px 14px;border-radius:20px;font-size:12px;background:rgba(82,196,26,0.15);border:1px solid rgba(82,196,26,0.4);color:var(--green);}
+.conclusion{max-width:720px;margin:18px auto 0;color:var(--sub);font-size:13px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;}
+h2{font-size:18px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var(--cyan);color:var(--cyan);letter-spacing:0.5px;}
+h3{font-size:15px;margin:20px 0 10px;color:var(--txt);}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0;}
+th{background:rgba(0,212,255,0.1);color:var(--cyan);padding:9px 10px;text-align:left;font-weight:600;border:1px solid var(--border);white-space:nowrap;}
+td{padding:8px 10px;border:1px solid var(--border);color:var(--sub);vertical-align:top;}
+td b{color:var(--txt);}
+.lv-h{color:var(--red);font-weight:700;}
+.lv-m{color:var(--orange);font-weight:700;}
+.lv-l{color:var(--green);font-weight:700;}
+.sev{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;}
+.sev-p0{background:rgba(234,102,104,0.15);color:var(--red);border:1px solid rgba(234,102,104,0.35);}
+.sev-p1{background:rgba(245,158,11,0.15);color:var(--orange);border:1px solid rgba(245,158,11,0.35);}
+.sev-p2{background:rgba(82,196,26,0.13);color:var(--green);border:1px solid rgba(82,196,26,0.3);}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:10px 0;}
+.card .q{font-weight:600;color:var(--txt);font-size:13.5px;margin-bottom:4px;}
+.card .meta{font-size:11.5px;color:var(--dim);margin-bottom:6px;}
+.card .pos{color:var(--purple);font-size:11.5px;}
+.roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0;}
+.phase{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+.phase .pname{font-size:14px;font-weight:700;color:var(--cyan);margin-bottom:8px;}
+.phase ul{margin-left:16px;font-size:12px;color:var(--sub);}
+.phase li{margin-bottom:4px;}
+.phase .est{display:block;margin-top:8px;font-size:11px;color:var(--dim);}
+.accept li{font-size:12.5px;color:var(--sub);margin:6px 0;padding-left:16px;position:relative;}
+.accept li::before{content:"✓";position:absolute;left:0;color:var(--green);}
+.footer{text-align:center;color:var(--dim);font-size:11px;margin-top:36px;padding-top:16px;border-top:1px solid var(--border);}
+.note{background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.3);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--sub);margin:12px 0;}
+@media(max-width:900px){.roadmap{grid-template-columns:1fr;}th,td{padding:6px 8px;font-size:11.5px;}table{font-size:11.5px;}}
+@media(max-width:480px){.score-row{flex-direction:column;}.header h1{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <h1>煤炭行业报告工作台 · 平台优化测试评审报告</h1>
+  <div class="sub">评审对象：report_workbench.html（单文件 1.09MB）｜评审方式：静态代码审阅 + 浏览器运行实测｜评审日期：2026-09-25</div>
+  <div class="score-row">
+    <div class="score-big">85</div>
+    <div><div class="score-tag">总体健康 · 功能完备 · 核心架构稳健</div>
+    <div style="font-size:12px;color:var(--dim);margin-top:6px;">主要短板：历史死代码、若干体验与性能细节、模块间联动缺失</div></div>
+  </div>
+  <div class="conclusion">
+    <b>一句话结论</b>：平台核心功能（富文本一体化排版 + 数据图表 + 数据持久化）完成度高、防护到位（XSS 过滤、IndexedDB 权威存储、模块切换内存清理均实测通过），当前无 P0 级崩溃或数据丢失风险；建议按「一期稳健性 → 二期模块联动 → 三期体验增强」推进，优先处理 tpl 死代码清除、图表编辑防抖、窄视口适配三项 P1。
+  </div>
+</div>
+
+<h2>一、总览：评审范围与方法</h2>
+<div class="card">
+  <div class="q">评审覆盖</div>
+  <div class="meta">需求（隐性需求/流程断点/语义一致性）· 测试（功能/边界/安全/性能）· 开发（代码质量/技术债/错误处理）· 使用（易用性/可发现性/交互细节）· 优化（性能/联动/稳健性）五个维度</div>
+  <div class="meta">实测项：页面加载 Console、XSS 白名单过滤、200+ 行大表格图表渲染、6 张多图表并列、20 次模块切换、Excel 粘贴、数据校验、导出链路</div>
+  <div class="meta">冻结约束：报告排版「预览渲染层」（页面间距/字体/段前段后/目录格式）不做任何改动，评审不涉及</div>
+</div>
+
+<h2>二、问题清单（按维度）</h2>
+
+<h3>需求维度（R）</h3>
+<table>
+<tr><th style="width:16%">编号</th><th style="width:10%">等级</th><th>问题描述</th><th style="width:30%">优化建议</th></tr>
+<tr><td><b>R1</b></td><td><span class="sev sev-p1">P1</span></td><td>数据图表模块与报告正文<b>无联动</b>：图表生成后需手动截图/复制照片再粘贴进报告，无「插入到报告正文」入口；报告内表格数据也无法一键导入图表模块</td><td>展示卡片增加「插入到报告」按钮：图表以 HTML 表格 + 内嵌图片形式写入当前报告块；报告模块表格区提供「发送到图表模块」入口</td></tr>
+<tr><td><b>R2</b></td><td><span class="sev sev-p2">P2</span></td><td>用户指南第 4959 行快捷操作描述仍含<b>「发送排版」</b>旧流程语义（模块已一体化，流程过时）</td><td>指南文案与一体化新流程对齐（排版模块内直接编辑 + 导出）</td></tr>
+<tr><td><b>R3</b></td><td><span class="sev sev-p2">P2</span></td><td>无<b>期号快速新建/模板复用</b>能力（多期报告需手动逐块复制）——期号管理此前已按方案默认不内聚，属已知取舍</td><td>如业务需要，可加「以上期为模板新建」一键复制（数据层已支持期号键隔离）</td></tr>
+<tr><td><b>R4</b></td><td><span class="sev sev-p1">P1</span></td><td>图表模块数据<b>孤岛</b>：粘贴入图表模块的数据与报告内容各自存储，改一处不联动，存在口径不一致风险</td><td>图表数据挂到报告块元数据（block.chartDataRef），同源同步</td></tr>
+</table>
+
+<h3>测试维度（T）</h3>
+<table>
+<tr><th style="width:16%">编号</th><th style="width:10%">等级</th><th>问题描述</th><th style="width:30%">优化建议</th></tr>
+<tr><td><b>T1</b></td><td><span class="sev sev-p0">P0 ✓已过</span></td><td>XSS 注入防护：富文本粘贴 <code>&lt;script&gt;</code>、<code>onerror</code>、<code>javascript:</code>、<code>onclick</code> 全部被 sanitizeRichText 白名单过滤，合法标签（加粗等）保留——<b>实测通过</b></td><td>保持现有白名单，后续富文本功能扩展时同步扩充白名单并回归</td></tr>
+<tr><td><b>T2</b></td><td><span class="sev sev-p1">P1</span></td><td>Excel 粘贴兼容缺口：<b>合并单元格</b>（text/html 解析丢失合并语义）、<b>科学计数法</b>（如 1E5 被数值校验拒绝）、公式值粘贴（Excel 粘贴为公式文本时含 "=" 前缀）未覆盖</td><td>粘贴解析增加：合并单元格展开（左上角值填充）、科学计数法解析（e/E 表示）、公式结果取值（去 "=" 后校验）</td></tr>
+<tr><td><b>T3</b></td><td><span class="sev sev-p2">P2</span></td><td>超长富文本（10 万字级）与超多块（200+）报告的渲染性能<b>未做压力实测</b>；renderEditor 为全量重建模式</td><td>压测后按需引入增量渲染/虚拟滚动（见 O2）</td></tr>
+<tr><td><b>T4</b></td><td><span class="sev sev-p2">P2</span></td><td>导出 PDF 分页、Word 打开后的样式保真（docx 库生成）未做<b>跨环境兼容矩阵</b>（Chrome/Edge/WPS）</td><td>建立导出兼容测试清单（页数/字体/图片/目录）逐项验证</td></tr>
+<tr><td><b>T5</b></td><td><span class="sev sev-p1">P1</span></td><td>无<b>自动化回归脚本</b>：单文件手工验证，每次改动（尤其大补丁）回归成本高、易漏</td><td>沉淀关键用例为可执行回归脚本（导航/编辑/保存/导出/图表链路断言）</td></tr>
+</table>
+
+<h3>开发维度（D）</h3>
+<table>
+<tr><th style="width:16%">编号</th><th style="width:10%">等级</th><th>问题描述</th><th style="width:30%">优化建议</th></tr>
+<tr><td><b>D1</b></td><td><span class="sev sev-p1">P1</span></td><td><b>tpl 模块死代码</b>：约 4500 行（16084 行起，229 处 tpl 引用），其中 tplOpenImageEditor、tplRefreshLinkSelect 等仍被报告域代码可执行调用；已删除模块的遗留代码占用体积、增加误改风险</td><td>按已确认方案执行：换名消引（tplGetLink→reportGetLink 等）→ 报告域残留调用改绑 → 整段割除 tpl 区，验收 = grep 零 tpl 残留 + 全量功能回归</td></tr>
+<tr><td><b>D2</b></td><td><span class="sev sev-p1">P1</span></td><td>图表表格 <code>chartCellEdit</code> 每次输入触发 <b>全量 localStorage 写</b>（无防抖），大表格连续输入有卡顿与写放大风险</td><td>加 300-500ms 防抖合并写入；或改为仅变更行脏标记、离焦统一保存</td></tr>
+<tr><td><b>D3</b></td><td><span class="sev sev-p2">P2</span></td><td>单文件 1.1MB 架构（已接受），但<b>分区注释规范</b>不统一（部分大区无分区头），新代码定位成本高</td><td>建立统一分区注释规范（模块头 + 子区头 + 行号映射），配合 D1 清除后体积降至 ~0.65MB</td></tr>
+<tr><td><b>D4</b></td><td><span class="sev sev-p2">P2</span></td><td>chartGen 全局单例 + 单存储键（ReportWorkbench_Chart_v1）：<b>多期/多用户并发</b>场景无隔离设计</td><td>存储键支持期号维度（chart_&lt;period&gt;_v1），图表配置随报告期号走</td></tr>
+<tr><td><b>D5</b></td><td><span class="sev sev-p2">P2</span></td><td>错误处理已较完善（saveData 防重入 + IDB 失败提示、__CDN_FAILED 库降级、ECharts dispose 兜底），但部分深层链路（docx 导出空文档、chartBuildOption 极端数据）缺 try/catch 包裹</td><td>导出与图表构建链路统一包裹 try/catch + 用户可读错误提示</td></tr>
+</table>
+
+<h3>使用维度（U）</h3>
+<table>
+<tr><th style="width:16%">编号</th><th style="width:10%">等级</th><th>问题描述</th><th style="width:30%">优化建议</th></tr>
+<tr><td><b>U1</b></td><td><span class="sev sev-p1">P1</span></td><td><b>窄视口（&lt;768px）布局塌缩</b>：sys-content 在窄窗口被压缩至 0 宽（实测 718px 下所有模块塌缩，含既有 report 模块），平板/小窗/分屏不可用</td><td>补 768px 断点布局：模块内容区最小宽度 + 横向滚动兜底；或声明桌面优先并在窄屏给「切换到移动阅读视图」</td></tr>
+<tr><td><b>U2</b></td><td><span class="sev sev-p2">P2</span></td><td>自动保存已有（500ms 防抖 + 状态提示）但<b>无 Ctrl+S 快捷键</b>，用户习惯性按 Ctrl+S 会触发浏览器保存页面</td><td>拦截 Ctrl+S → 立即 saveData + 提示已保存；Ctrl+Z/Y 撤销重做已由 Quill/历史栈支持</td></tr>
+<tr><td><b>U3</b></td><td><span class="sev sev-p2">P2</span></td><td>「复制为照片」在剪贴板被浏览器拒绝时<b>仅 toast 提示，无降级下载</b>（实测 html2canvas 渲染链路正常，1000×600 成功）</td><td>失败分支追加 PNG 下载兜底（a[download] 触发保存），保证功能在任何环境可用</td></tr>
+<tr><td><b>U4</b></td><td><span class="sev sev-p2">P2</span></td><td>图表分类管理入口（侧栏底部「+ 新增分类」）<b>可发现性弱</b>；分类项编辑（重命名/删除）需 hover 才显示，触屏不可用</td><td>工具栏加「管理分类」入口；分类项操作按钮常显（或触屏断点下常显）</td></tr>
+</table>
+
+<h3>优化维度（O）</h3>
+<table>
+<tr><th style="width:16%">编号</th><th style="width:10%">等级</th><th>问题描述</th><th style="width:30%">优化建议</th></tr>
+<tr><td><b>O1</b></td><td><span class="sev sev-p1">P1</span></td><td>模块联动缺失（同 R1/R4）：图表 ↔ 报告正文、报告表格 ↔ 图表数据双向打通，是当前<b>最高价值增强</b></td><td>见 R1/R4 建议；先做「图表插入报告」单向，再做「报告表格导出到图表」</td></tr>
+<tr><td><b>O2</b></td><td><span class="sev sev-p2">P2</span></td><td>大报告渲染：renderEditor/renderPreview 全量重建（200+ 块时每次编辑全树重绘）</td><td>编辑路径改为「局部更新 + 脏块重绘」，目录树增量刷新；压测验证阈值</td></tr>
+<tr><td><b>O3</b></td><td><span class="sev sev-p2">P2</span></td><td>存储双写（IndexedDB 权威 + localStorage 全量 JSON 缓存）在数据量大时 localStorage 静默超配额（有 try/catch 兜底，无提示）</td><td>localStorage 缓存改为压缩快照（JSON 压缩）或仅存摘要；超配额时提示「建议导出项目备份」</td></tr>
+<tr><td><b>O4</b></td><td><span class="sev sev-p2">P2</span></td><td>快捷键体系不完整（全局查找替换有，编辑/保存/导出无）</td><td>补齐 Ctrl+S（保存）、Ctrl+Shift+E（导出 Word）、图表模块 Ctrl+N（新建）等，并做按键冲突检测</td></tr>
+<tr><td><b>O5</b></td><td><span class="sev sev-p2">P2</span></td><td>启动自检：__CDN_FAILED 已收集库加载失败，但<b>无统一降级提示 UI</b>（依赖库缺失时功能静默不可用）</td><td>启动扫描 __CDN_FAILED + 关键函数存在性，弹一次性「依赖缺失」引导页（含本地库文件放置指引）</td></tr>
+</table>
+
+<h2>三、优先级排序</h2>
+<div class="card"><div class="q"><span class="sev sev-p0">P0 必须修</span> 崩溃 / 数据丢失 / 核心功能不可用</div>
+<div class="meta">评审结论：<b>无未决 P0</b>。XSS 白名单、IndexedDB 权威存储 + 防重入、ECharts 实例清理、导出失败提示均已实测通过。剩余 P0 性质风险 = D1（tpl 死代码误改风险）与 T2（粘贴数据被拒）需尽快消除。</div></div>
+
+<div class="card"><div class="q"><span class="sev sev-p1">P1 强烈建议</span></div>
+<div class="meta">① D1 tpl 死代码物理清除（已获用户执行授权，被新需求打断未完成）② D2 图表编辑写入防抖 ③ U1 窄视口布局兜底 ④ T2 Excel 科学计数法/合并单元格兼容 ⑤ R1/O1 图表插入报告正文（最高价值增强）⑥ T5 自动化回归脚本</div></div>
+
+<div class="card"><div class="q"><span class="sev sev-p2">P2 体验打磨</span></div>
+<div class="meta">R2/R3 文案与模板复用、T3/T4 压力与兼容矩阵、D3-D5 注释规范/存储隔离/错误兜底、U2-U4 快捷键/下载兜底/分类入口、O2-O5 渲染优化/存储瘦身/启动自检</div></div>
+
+<h2>四、优化路线图（三期）</h2>
+<div class="roadmap">
+  <div class="phase">
+    <div class="pname">一期 · 稳健性加固</div>
+    <ul>
+      <li>D1 tpl 死代码物理清除（-10% 体积）</li>
+      <li>D2 图表编辑写入防抖</li>
+      <li>U1 窄视口布局兜底</li>
+      <li>T2 Excel 粘贴兼容增强</li>
+      <li>D5 导出/图表链路 try/catch</li>
+    </ul>
+    <span class="est">预估工作量：0.5-1 人日</span>
+  </div>
+  <div class="phase">
+    <div class="pname">二期 · 模块联动</div>
+    <ul>
+      <li>O1/R1 图表「插入到报告正文」</li>
+      <li>R4 报告表格「导出到图表模块」</li>
+      <li>D4 图表数据随期号隔离</li>
+      <li>T5 自动化回归脚本沉淀</li>
+      <li>O5 启动依赖自检提示</li>
+    </ul>
+    <span class="est">预估工作量：1-1.5 人日</span>
+  </div>
+  <div class="phase">
+    <div class="pname">三期 · 体验增强</div>
+    <ul>
+      <li>O2 大报告增量渲染</li>
+      <li>U2/U3 快捷键 + PNG 下载兜底</li>
+      <li>O3 存储压缩瘦身</li>
+      <li>U4 分类管理入口强化</li>
+      <li>T3/T4 压测与导出兼容矩阵</li>
+    </ul>
+    <span class="est">预估工作量：1-1.5 人日</span>
+  </div>
+</div>
+
+<h2>五、验收标准</h2>
+<div class="card accept">
+  <ul>
+    <li><b>一期</b>：grep「tpl」零残留且全量功能回归通过；图表连续输入 200 字符无卡顿；718px 视口下各模块内容区可读可用；粘贴含 1E5/合并单元格的 Excel 数据成功且校验通过；导出与图表构建异常均给出用户可读提示</li>
+    <li><b>二期</b>：图表卡片一键插入报告正文（预览渲染层格式不变）；报告块表格一键转入图表模块生成图表；切换期号后图表数据随期隔离；回归脚本一键执行通过全部关键用例</li>
+    <li><b>三期</b>：200+ 块报告编辑响应 &lt; 300ms；Ctrl+S 保存、复制照片失败自动下载 PNG；启动时依赖缺失有引导提示；导出兼容矩阵（Chrome/Edge/WPS）全部通过</li>
+  </ul>
+</div>
+
+<div class="note">评审依据：对 report_workbench.html（约 2.1 万行）的静态代码审阅 + 浏览器运行实测（加载 Console、XSS 过滤、大表格图表、多图并列、模块切换、Excel 粘贴、数据校验、导出链路）。「预览渲染层」为冻结约束，本报告所有建议均不触碰该层格式样式。</div>
+
+<div class="footer">煤炭行业报告工作台 · 平台优化测试评审报告 · 2026-09-25 · 评审专家团（需求 / 测试 / 开发 / 使用 / 优化）</div>
+</div>
+</body>
+</html>

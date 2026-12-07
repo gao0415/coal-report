@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>链接块管理 优化方案 · 专家团研讨</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #131b2e; --panel2: #0f1729; --line: #24304a;
+    --txt: #dbe7f5; --sub: #8fa3bf; --muted: #5f7396;
+    --cy: #00d4ff; --gr: #52c41a; --or: #ff9f43; --rd: #ff5c5c; --pu: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--txt); font-family: "Microsoft YaHei", "PingFang SC", sans-serif; line-height: 1.75; padding: 32px 20px 60px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 26px; color: #fff; margin-bottom: 6px; }
+  .sub { color: var(--sub); font-size: 14px; margin-bottom: 28px; }
+  h2 { font-size: 20px; color: var(--cy); margin: 36px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 16px; color: #fff; margin: 22px 0 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
+  .card2 { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+  .tag { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-right: 6px; vertical-align: 1px; }
+  .tag-cy { background: rgba(0,212,255,.14); color: var(--cy); border: 1px solid rgba(0,212,255,.35); }
+  .tag-gr { background: rgba(82,196,26,.12); color: var(--gr); border: 1px solid rgba(82,196,26,.35); }
+  .tag-or { background: rgba(255,159,67,.12); color: var(--or); border: 1px solid rgba(255,159,67,.35); }
+  .tag-rd { background: rgba(255,92,92,.12); color: var(--rd); border: 1px solid rgba(255,92,92,.35); }
+  .tag-pu { background: rgba(167,139,250,.12); color: var(--pu); border: 1px solid rgba(167,139,250,.35); }
+  ul, ol { padding-left: 22px; margin: 8px 0; }
+  li { margin: 5px 0; }
+  p { margin: 8px 0; }
+  .tip { background: rgba(0,212,255,.06); border-left: 3px solid var(--cy); padding: 10px 14px; border-radius: 6px; margin: 12px 0; color: var(--sub); font-size: 13.5px; }
+  .warn { background: rgba(255,92,92,.06); border-left: 3px solid var(--rd); padding: 10px 14px; border-radius: 6px; margin: 12px 0; color: var(--sub); font-size: 13.5px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--panel2); color: var(--cy); font-weight: 600; }
+  .round { display: flex; gap: 12px; margin: 16px 0; }
+  .round-num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,212,255,.12); border: 1px solid rgba(0,212,255,.4); color: var(--cy); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+  .round-body { flex: 1; }
+  .round-title { font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .role { display: inline-block; font-size: 11.5px; color: var(--pu); border: 1px solid rgba(167,139,250,.3); border-radius: 4px; padding: 0 6px; margin-right: 6px; }
+  .flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+  .flow-step { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+  .flow-arrow { color: var(--cy); font-size: 16px; }
+  .flow-step.hot { border-color: rgba(0,212,255,.5); background: rgba(0,212,255,.07); }
+  .q { background: rgba(255,159,67,.06); border: 1px solid rgba(255,159,67,.25); border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
+  .q b { color: var(--or); }
+  code { background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.2); padding: 1px 6px; border-radius: 4px; font-size: 12.5px; color: var(--cy); }
+  .mermaid-note { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>「链接块管理」编辑范式优化方案</h1>
+<div class="sub">煤炭行业报告工作台 · 专家团研讨纪要（需求·产品·架构·UX·测试 五视角） · 2026-09-26 · v1.0</div>
+
+<h2>0. 需求理解确认</h2>
+<div class="card">
+<p><span class="role">需求分析师</span> 用户实际工作流（现状）：</p>
+<div class="flow">
+  <div class="flow-step">链接管理中找到相关内容链接</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">打开链接复制<b>好多段</b>内容</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step hot">粘贴到报告 → 变成<b>很多个内容块</b>（每段一块）</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">逐块编辑 / 排版 / 管理（繁琐）</div>
+</div>
+<p><b>核心诉求：</b>编辑管理的最小单元从<b>「段落内容块」</b>升级为<b>「链接（来源）单元」</b>——一条链接的内容<b>只需复制粘贴一遍</b>，整条作为一个整体进行新增、编辑、删除、排序；报告展示时自动按报告样式排版为多段正文。</p>
+<div class="tip">本质是<b>数据管理粒度</b>的转变：块粒度 → 来源粒度。「一个链接 = 一个管理单元，单元内可含多段内容」。</div>
+</div>
+
+<h2>1. 专家团多轮讨论纪要</h2>
+
+<div class="round">
+  <div class="round-num">1</div>
+  <div class="round-body">
+    <div class="round-title">需求澄清：粒度之争</div>
+    <p><span class="role">需求分析师</span> 现状是「内容块管理」：复制一段 → 一个块；一个链接的 10 段 → 10 个块。用户希望「链接块管理」：一个链接 → 一个单元。两者差异不在渲染（最终都展示为多段），而在<b>管理操作的对象</b>。</p>
+    <p><span class="role">产品经理</span> 补充约束：报告预览/打印样式（页面间距、字体大小、段前段后、目录）是<b>冻结约束</b>，新方案无论内部数据结构如何变，最终渲染仍须走既有正文样式管线，不允许改变排版效果。</p>
+  </div>
+</div>
+
+<div class="round">
+  <div class="round-num">2</div>
+  <div class="round-body">
+    <div class="round-title">模型讨论：三种方案</div>
+    <p><span class="role">架构师</span> 三条路线对比（详见第 2 节）：</p>
+    <ul>
+      <li><b>方案 A 来源内容块（推荐）</b>：新增一种块类型，块内携带「链接信息 + 整篇富文本内容」。管理以块为单位，预览时展开为多段正文。渲染管线复用程度最高，冻结样式零风险。</li>
+      <li><b>方案 B 分组标记</b>：把现有散块打上「组」标记（一组=一个链接），管理按组操作。兼容旧数据，但内容仍是散的，粘贴体验无改善，仅管理聚合。</li>
+      <li><b>方案 C 链接库挂内容</b>：链接库条目直接挂正文，插入报告时展开成一组块。数据在链接库，报告内仍是散块，且链接库与报告数据耦合，违背「排版模块自包含」原则。</li>
+    </ul>
+    <p><span class="role">测试工程师</span> 方案 A 的回归风险集中在<b>预览展开渲染</b>与<b>导出</b>两处，其余为纯新增逻辑，可控。</p>
+  </div>
+</div>
+
+<div class="round">
+  <div class="round-num">3</div>
+  <div class="round-body">
+    <div class="round-title">交互与渲染：卡片管理 + 复用渲染</div>
+    <p><span class="role">UX 设计师</span> 编辑区采用「来源卡片」：卡片头 = 链接信息行（关键词/来源/链接，可从链接库选择），卡片体 = 富文本正文（Quill，一次粘贴整篇，所见即所得）；卡片操作 = 编辑/删除/上移/下移。与既有「新闻卡片」（v2.9.2）交互范式统一，学习成本低。</p>
+    <p><span class="role">架构师</span> 预览/打印渲染：来源块内容在渲染层<b>拆为多个普通段落</b>（复用 <code>report-p</code> 渲染与 Word 段落导出），页面间距、字体、段前段后、目录全部沿用现有全局样式——<b>预览层零新增样式</b>，冻结约束天然满足。</p>
+  </div>
+</div>
+
+<div class="round">
+  <div class="round-num">4</div>
+  <div class="round-body">
+    <div class="round-title">协同与风险：链接库 / 新闻章 / 导出 / 兼容</div>
+    <ul>
+      <li><b>与链接库联动</b>：来源信息可直接从链接库选择（关键词自动带入），也可手动输入；正文可一键复制粘贴，粘贴即富文本（Quill 自动保留格式）。</li>
+      <li><b>与新闻章关系</b>：新闻章（v2.9.2）本质就是「分类的来源内容单元」——新方案是新闻章的<b>通用化</b>：任何章节都能插入「来源内容块」，新闻章可保留为「带三分类的来源内容」应用。</li>
+      <li><b>导出</b>：来源块 → Word 多段导出（复用 <code>reportHtmlToWordParagraphs</code>）。</li>
+      <li><b>兼容</b>：现有散块数据不动；来源块是新块类型，旧报告加载零影响（<code>normalizeReportData</code> 兜底）。</li>
+      <li><b>风险</b>：①预览展开渲染需保证分页/编号正确；②来源块与散块在同一小节混排顺序需明确（来源块可整体上移下移，不与散块交错打散）。</li>
+    </ul>
+  </div>
+</div>
+
+<h2>2. 方案对比</h2>
+<table>
+  <tr><th style="width:16%">维度</th><th style="width:28%">A 来源内容块（推荐）</th><th style="width:28%">B 分组标记</th><th style="width:28%">C 链接库挂内容</th></tr>
+  <tr><td>粘贴体验</td><td><span class="tag tag-gr">最优</span>一次粘贴整篇</td><td><span class="tag tag-or">较差</span>仍逐段粘贴</td><td><span class="tag tag-or">一般</span>链接库维护后插入</td></tr>
+  <tr><td>管理粒度</td><td><span class="tag tag-gr">链接单元</span>整条增删改排序</td><td><span class="tag tag-or">组操作</span>但数据仍散</td><td><span class="tag tag-or">链接库中整条</span>报告内仍散块</td></tr>
+  <tr><td>渲染复用</td><td><span class="tag tag-gr">高</span>拆多段走既有管线</td><td><span class="tag tag-gr">高</span>原样渲染</td><td><span class="tag tag-gr">高</span>原样渲染</td></tr>
+  <tr><td>数据耦合</td><td><span class="tag tag-gr">低</span>报告内自包含</td><td><span class="tag tag-gr">低</span></td><td><span class="tag tag-rd">高</span>报告依赖链接库</td></tr>
+  <tr><td>开发量/风险</td><td><span class="tag tag-or">中</span>新增块类型+展开渲染</td><td><span class="tag tag-gr">低</span>标记+组操作</td><td><span class="tag tag-rd">中高</span>双处改动</td></tr>
+  <tr><td>与新闻章统一</td><td><span class="tag tag-gr">可统一</span>通用化</td><td><span class="tag tag-or">不统一</span></td><td><span class="tag tag-or">不统一</span></td></tr>
+</table>
+
+<h2>3. 推荐方案 A 详设</h2>
+
+<h3>3.1 数据模型</h3>
+<div class="card">
+<p>新增块类型 <code>block.type = 'source'</code>（来源内容块），随报告数据整体存储（期号隔离天然满足）：</p>
+<pre style="background:#0c1322;border:1px solid var(--line);border-radius:8px;padding:14px;font-size:12.5px;color:#a8c4e8;overflow:auto;line-height:1.6;">{
+  id: 'id_xxx',
+  type: 'source',
+  // —— 链接信息（可从链接库选，或手动填写）——
+  linkId: 'id_链接条目' | null,     // 关联链接库条目（可选）
+  title: '文章/标题'（可选）,        // 来自链接关键词或手动
+  source: '国家统计局',             // 来源名称
+  link: 'https://…',               // 原文链接
+  // —— 正文（整篇富文本，一次粘贴）——
+  bodyHtml: '&lt;p&gt;第一段…&lt;/p&gt;&lt;p&gt;第二段…&lt;/p&gt;',   // Quill 富文本整篇
+  bodyText: '第一段…第二段…',       // 纯文本（统计/检索用，自动重算）
+  showSource: true                 // 预览是否显示来源尾行（可开关）
+}</pre>
+<div class="tip">来源信息行（标题/来源/链接）是「元数据」，渲染时不产生额外标题块，避免打乱既有编号体系；正文渲染为多段普通正文。数据与新闻章并存：新闻章 = 带三分类的来源内容；普通章节 = 不带分类的来源内容块。</div>
+</div>
+
+<h3>3.2 编辑区交互（卡片式）</h3>
+<div class="card">
+<div class="flow">
+  <div class="flow-step">小节内「+ 来源内容」按钮</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">打开录入表单：<b>从链接库选择</b> 或 手动填 标题/来源/链接</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step hot">正文富文本区<b>一次粘贴整篇</b>（Quill，格式即所得）</div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">确定 → 整条插入为「来源卡片」</div>
+</div>
+<ul>
+  <li><b>来源卡片</b>：链接信息行（关键词/来源/链接，可从链接库换选）+ 正文富文本（Quill 直接编辑，所见即所得）+ 操作（编辑 / 删除 / 上移 / 下移）；</li>
+  <li><b>整条管理</b>：新增、编辑、删除（确认）、排序均以卡片为单位，与 v2.9.2 新闻卡片交互一致；</li>
+  <li><b>混排</b>：小节内散块在前、来源卡片在后（或按需拖动整体移动，卡片组不被打散）。</li>
+</ul>
+</div>
+
+<h3>3.3 预览 / 打印 / 导出（冻结约束保障）</h3>
+<div class="card">
+<ul>
+  <li><b>预览与打印</b>：来源块在 <code>buildPaginatedBody</code> 中拆为多个 <code>report-p</code> 段落渲染（复用 <code>renderBlockPreview</code> 的 p 分支），页面间距/字体大小/段前段后/目录等全局样式<b>零改动</b>；</li>
+  <li><b>可选来源尾行</b>：开启 <code>showSource</code> 时在正文末尾渲染一行小字「来源：XXX（链接）」——沿用既有正文行内样式，不引入新排版；</li>
+  <li><b>Word 导出</b>：来源块正文走 <code>reportHtmlToWordParagraphs</code> 多段导出，来源信息作为末段小字文本；</li>
+  <li><b>统计</b>：字数统计按 <code>bodyText</code> 计入。</li>
+</ul>
+</div>
+
+<h3>3.4 与既有能力协同</h3>
+<div class="card">
+<table>
+  <tr><th>能力</th><th>协同方式</th></tr>
+  <tr><td>链接库</td><td>录入/编辑时可从链接库选择条目，关键词/来源/链接自动带入；链接库仍负责全局关键词高亮</td></tr>
+  <tr><td>新闻章（v2.9.2）</td><td>保留；来源内容块为通用能力，新闻章 = 带三分类的来源内容，两套并存不冲突</td></tr>
+  <tr><td>图片库 / 数据图表</td><td>来源块正文内可直接插入图片（Quill 图片），图片库选图流程复用</td></tr>
+  <tr><td>数字巡检 / 清理空块</td><td>来源块按整条计入；空正文的来源块可一键清理</td></tr>
+</table>
+</div>
+
+<h2>4. 兼容与风险控制</h2>
+<div class="card">
+<ul>
+  <li><b>旧数据零影响</b>：来源块为新块类型，<code>normalizeReportData</code> 对缺失字段兜底；现有散块/图片/表格/新闻条目全部保持原状；</li>
+  <li><b>渲染回归点</b>：预览分页、目录页码、h4 编号不因来源块变化（来源块不产生标题）；</li>
+  <li><b>边界</b>：来源块不允许嵌套（正文内为纯富文本段落）；跨小节移动按整条迁移；</li>
+  <li><b>回退</b>：开发前备份；可随时撤销（Ctrl+Z 走既有历史栈）。</li>
+</ul>
+</div>
+
+<h2>5. 待确认问题（Q1–Q5）</h2>
+<div class="q"><b>Q1（核心）</b> 确认以「链接（来源）为管理单元」——一条链接的内容复制粘贴一遍作为一整条，新增/编辑/删除/排序整条操作。是否认可？</div>
+<div class="q"><b>Q2（渲染）</b> 来源内容在预览中拆为普通正文段落（不产生标题编号）；来源信息是否在正文末尾显示「来源：XXX」尾行？<b>推荐：显示尾行（可开关）</b>。</div>
+<div class="q"><b>Q3（入口）</b> 来源内容块在<b>所有章节</b>都可插入（通用能力），新闻章保留为带三分类的应用。是否认可？</div>
+<div class="q"><b>Q4（录入）</b> 录入表单：链接信息「从链接库选择 + 手动输入」双通道，正文 Quill 一次粘贴整篇。是否认可？</div>
+<div class="q"><b>Q5（兼容）</b> 现有散块内容保持不动，新内容用来源块；散块与来源块在小节内按「散块在前、来源块在后」排列（来源块可整体上移下移）。是否认可？</div>
+
+<div class="tip">请确认 Q1–Q5（默认按推荐口径）。确认后进入开发：数据模型 → 编辑区来源卡片 → 录入表单 → 预览展开渲染 → Word 导出 → 统计 → 回归与备份。全程不动预览/打印样式（冻结约束）。</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同链接联动高亮 + 链接总览 + 一键富文本编辑 改造方案</title>
+<style>
+:root{--bg:#0f1524;--card:#161f33;--card2:#1b2740;--line:#253152;--txt:#e6ecf5;--muted:#8ea0bc;--accent:#00d4ff;--violet:#a78bfa;--green:#34d399;--amber:#fbbf24;--red:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:var(--bg);color:var(--txt);line-height:1.75;padding:32px 20px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:24px;color:var(--accent);margin-bottom:6px;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:28px}
+h2{font-size:18px;color:var(--violet);margin:34px 0 14px;padding-left:10px;border-left:3px solid var(--violet)}
+h3{font-size:15px;color:var(--accent);margin:20px 0 10px}
+p{font-size:14px;margin:8px 0;color:var(--txt)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:12px 0}
+.card.blue{border-color:rgba(0,212,255,.35)}
+.card.green{border-color:rgba(52,211,153,.35)}
+.card.violet{border-color:rgba(167,139,250,.35)}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:6px;margin-right:6px;vertical-align:1px}
+.tag.blue{background:rgba(0,212,255,.12);color:var(--accent);border:1px solid rgba(0,212,255,.3)}
+.tag.green{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.3)}
+.tag.violet{background:rgba(167,139,250,.12);color:var(--violet);border:1px solid rgba(167,139,250,.3)}
+.tag.amber{background:rgba(251,191,36,.12);color:var(--amber);border:1px solid rgba(251,191,36,.3)}
+ul,ol{margin:8px 0 8px 22px;font-size:14px}
+li{margin:5px 0}
+code{background:#0c1322;color:var(--accent);padding:1px 6px;border-radius:4px;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th{background:var(--card2);color:var(--accent);text-align:left;padding:8px 10px;border:1px solid var(--line)}
+td{padding:8px 10px;border:1px solid var(--line);vertical-align:top}
+.flow{background:var(--card2);border-radius:10px;padding:16px 20px;margin:14px 0;font-size:13px;color:var(--muted)}
+.flow b{color:var(--accent)}
+.arrow{color:var(--amber);font-weight:bold}
+.warn{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);border-radius:8px;padding:12px 16px;margin:12px 0;font-size:13px;color:#fda4a4}
+.ask{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.3);border-radius:8px;padding:14px 18px;margin:16px 0}
+.ask h3{color:var(--amber);margin-top:0}
+.footer{color:var(--muted);font-size:12px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>同链接联动高亮 + 链接内容总览 + 一键富文本编辑 改造方案</h1>
+<div class="sub">煤炭行业月度研究报告·排版工作台 &nbsp;|&nbsp; 规划稿 v1（待确认） &nbsp;|&nbsp; 2026-10-08</div>
+
+<h2>一、需求理解</h2>
+<div class="card blue">
+<p><b>核心诉求：以「链接」为编辑单元，一次点击直达整条链接的全部内容。</b></p>
+<ul>
+<li>点击预览区某内容块 → <b>该链接下相邻/相关的内容块同时高亮</b>（一眼看清这条链接覆盖了哪些内容）；</li>
+<li>右侧编辑区<b>显示链接详情 + 该链接下每个内容块的完整内容</b>（不再只显示选中单块）；</li>
+<li>提供<b>「一键编辑」按钮</b> → 弹出<b>官方富文本框</b>（功能齐全），对该链接下<b>全部内容合并编辑</b>；</li>
+<li>富文本框中编辑的<b>内容与格式</b>与预览区<b>完全一致</b>（所见即所得）。</li>
+</ul>
+</div>
+
+<h2>二、现状梳理</h2>
+<div class="card">
+<p><b>当前数据结构（已确认）：</b>87 个内容块全部为「来源容器块」（source），对应 63 条链接；<b>部分链接对应多个 source 块</b>（同一链接的内容分散在不同位置）——这正是"同链接联动"的适用场景。</p>
+<p><b>现有相关能力：</b></p>
+<ul>
+<li>P2-1 选中驱动：预览单击选中块 → 右侧上下文编辑器；</li>
+<li>P2-2 合并富文本编辑（srcMerge）：在卡片内嵌富文本框合并编辑子块（简易版）；</li>
+<li>P3 目录内联链接跟踪 + 链接详情行（备注/更新时间/分类/数据月）；</li>
+<li>工作台已内置 <b>Quill 官方富文本引擎</b>（quill.min.js + quill.snow.min.css），工具栏能力齐全。</li>
+</ul>
+<p><b>本次改造 = 把 P2-1 的选中、P2-2 的合并编辑，升级为「链接级联动 + 官方富文本框弹窗」。</b></p>
+</div>
+
+<h2>三、方案设计</h2>
+
+<h3>模块 1：预览区同链接内容块联动高亮</h3>
+<div class="card green">
+<p><b>交互流程：</b></p>
+<div class="flow">
+点击预览区<b>任意内容块</b>（正文段落 / 图片 / 表格 / 子标题）→ 判断该块所属链接 → <span class="arrow">▶</span> 预览区中<b>同一链接下的全部内容块统一高亮</b>（选中块加「强高亮」描边，同链接其它块加「弱高亮」底色，同色系区分）→ <span class="arrow">▶</span> 右侧编辑区同步切换到该链接的总览视图<br><br>
+点击<b>非链接块</b>（章节标题等）或<b>空白区域</b> → 取消联动高亮，恢复常规选中逻辑
+</div>
+<ul>
+<li>预览渲染时每个内容块携带 <code>data-link-id</code>（已有 linkId，补到渲染 DOM）；</li>
+<li>新增 <code>linkPreviewHighlight(linkId, activeBlockId)</code>：收集同链接所有块 DOM → 加 <code>.link-highlight</code> 类；</li>
+<li>高亮样式：<code>.link-highlight{outline:2px solid rgba(0,212,255,.5);background:rgba(0,212,255,.06)}</code>，选中块另加 <code>.preview-selected</code>；</li>
+<li>切换点击任意其它链接块 → 高亮自动转移到新链接（无需手动清除）。</li>
+</ul>
+</div>
+
+<h3>模块 2：右侧编辑区 = 链接详情 + 内容块总览</h3>
+<div class="card blue">
+<p>点击链接块后，右侧编辑区从「单块编辑」升级为「<b>链接总览</b>」，包含两部分：</p>
+<p><b>① 链接详情卡片</b>（保留现有并增强）：</p>
+<ul>
+<li>来源内容·关键词 + 更新状态徽章（可点击切换）；</li>
+<li>标题 / 来源 / 链接（可编辑）；</li>
+<li>详情行：备注 / 更新时间 / 分类 / 数据月（只读参考）；</li>
+<li><b>新增「✏️ 一键编辑全部内容」主按钮</b>（模块 3）。</li>
+</ul>
+<p><b>② 内容块总览列表（新增）</b>——该链接下<b>全部块按顺序列出</b>：</p>
+<ul>
+<li>每条显示：类型徽标（正文/图片/表格/H3/H4）+ 内容摘要（正文截断 ~40 字、图片显示缩略图、表格显示行列数）；</li>
+<li>点击任一条 → 预览区自动滚动定位到对应块并高亮（块级定位，复用 P3 的 linkTrackJump 能力）；</li>
+<li>列表随编辑实时刷新（保存后立即更新摘要）。</li>
+</ul>
+</div>
+
+<h3>模块 3：一键编辑 → 官方 Quill 富文本框弹窗</h3>
+<div class="card violet">
+<p><b>入口：</b>链接总览卡片上的「一键编辑全部内容」按钮（替代/升级现有「合并编辑全部内容」）。</p>
+<p><b>弹窗设计：</b></p>
+<ul>
+<li>模态框：头部显示「链接名称 · 来源」+ 关闭按钮；</li>
+<li><b>Quill 官方富文本框</b>（quill.snow 主题，工具栏功能齐全）：</li>
+</ul>
+<table>
+<tr><th>工具栏分组</th><th>功能按钮</th></tr>
+<tr><td>标题</td><td>正文 / H3 / H4 下拉</td></tr>
+<tr><td>文字样式</td><td>加粗 / 斜体 / 下划线 / 删除线 / 文字颜色 / 背景色</td></tr>
+<tr><td>段落</td><td>有序列表 / 无序列表 / 引用 / 代码块 / 对齐（左/中/右/两端）/ 行缩进</td></tr>
+<tr><td>插入</td><td>链接 / 图片 / 视频（图片、视频插入后同步到该链接媒体区）</td></tr>
+<tr><td>工具</td><td>清除格式 / 全屏</td></tr>
+</table>
+<ul>
+<li>内容装载：该链接下<b>全部文本块（正文/H3/H4）按顺序合并</b>进富文本框；图片/表格以占位符「【图：图注】【表：表注】」保序显示（拖动调整顺序）；</li>
+<li>底部：💾 保存 / 取消 + 说明（图片、表格在下方媒体区单独管理，本框负责文本与排版）。</li>
+</ul>
+<p><b>保存逻辑（关键）：</b></p>
+<ol>
+<li>提取 Quill 内容 HTML（<code>ql-editor</code> innerHTML，含完整格式）；</li>
+<li><b>按段落切分</b>：H3/H4 标题段 → 子标题块；正文段 → 正文块（textHtml 逐段写回），保持原有子块结构与顺序；</li>
+<li>图片/表格占位符位置 → 对应媒体块位置（顺序保持）；</li>
+<li>预览区重新渲染，<b>直接使用 Quill 输出 HTML 片段渲染</b>（quill.snow.css 已全局加载 → 富文本格式在预览中原样呈现）；</li>
+<li>写入历史记录（undo/redo 可回退）。</li>
+</ol>
+<p><b>格式完全一致的技术保障：</b>预览渲染采用 Quill 的 HTML 输出（保留 <code>ql-align</code>、<code>ql-size</code> 等 class），因 quill.snow.min.css 已随页面加载，预览中的标题层级、加粗、列表、引用、对齐等<b>与富文本编辑框所见完全一致</b>。</p>
+</div>
+
+<h2>四、整体交互流程</h2>
+<div class="flow">
+点击预览内容块 <span class="arrow">▶</span> 同链接块联动高亮（视觉确认覆盖范围）<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">▶</span> 右侧显示：链接详情卡片 + 内容块总览列表<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">▶</span> 点「一键编辑全部内容」<span class="arrow">▶</span> Quill 官方富文本框弹窗（全部文本合并）<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">▶</span> 编辑（所见即所得）<span class="arrow">▶</span> 保存 → 按段落写回子块 → 预览重新渲染（格式完全一致）
+</div>
+
+<h2>五、验收标准</h2>
+<div class="card">
+<ol>
+<li>点击预览区任一内容块 → <b>同链接全部内容块同时高亮</b>，右侧同步切换为该链接总览；</li>
+<li>右侧显示<b>链接完整详情</b>（标题/来源/链接/备注/更新时间/分类/数据月/状态）<b>+ 该链接每个块的内容</b>（可点击定位预览）；</li>
+<li>「一键编辑」弹出<b>官方富文本框</b>（Quill，工具栏功能齐全）；</li>
+<li>富文本框合并显示该链接<b>全部文本内容</b>（图片/表格占位保序）；</li>
+<li><b>保存后预览区内容与格式 = 富文本框所见内容与格式</b>（加粗/标题/列表/引用/对齐等逐项一致）；</li>
+<li>图片/表格顺序保持，undo/redo 可回退；</li>
+<li>静态回归 53/53 通过。</li>
+</ol>
+</div>
+
+<div class="ask">
+<h3>六、待您确认的 4 个决策点</h3>
+<ol>
+<li><b>保存方式</b>：按段落切分写回子块（推荐——保持逐块独立编辑能力）？还是合并为单个大块？</li>
+<li><b>高亮行为</b>：点击其它链接块时高亮自动切换（推荐）？还是需要手动清除后再选？</li>
+<li><b>块内容总览</b>：图片是否显示缩略图（推荐显示，便于快速辨认）？还是仅文字摘要？</li>
+<li><b>Quill 工具栏</b>：默认全套功能（推荐）？还是精简版（仅常用样式）？</li>
+</ol>
+</div>
+
+<div class="footer">煤炭行业月度研究报告·排版工作台 — 同链接联动编辑改造方案 v1 &nbsp;|&nbsp; 待确认后开发</div>
+</div>
+</body>
+</html>

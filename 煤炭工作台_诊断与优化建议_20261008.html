@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>煤炭工作台 深度诊断与优化建议（2026-10-08）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f4f6fa; color: #1f2733; line-height: 1.7; padding: 24px 16px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  .hero { background: linear-gradient(135deg, #0c1220, #16305a); color: #e8f0fe; border-radius: 14px; padding: 26px 30px; margin-bottom: 20px; }
+  .hero h1 { font-size: 24px; letter-spacing: 1px; }
+  .hero .sub { color: #94a8c8; font-size: 13px; margin-top: 6px; }
+  .hero .tags { margin-top: 12px; }
+  .hero .tag { display: inline-block; background: rgba(0,212,255,.12); border: 1px solid rgba(0,212,255,.35); color: #00d4ff; border-radius: 20px; padding: 2px 12px; font-size: 12px; margin: 0 6px 6px 0; }
+  h2 { font-size: 18px; margin: 26px 0 10px; padding-left: 10px; border-left: 4px solid #0ea5e9; }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: #0e2a47; }
+  .card { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(16,24,40,.08); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #dbe2ec; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #eef3fa; color: #0e2a47; white-space: nowrap; }
+  td code, .mono { font-family: Consolas, monospace; font-size: 12px; background: #f0f3f8; padding: 1px 5px; border-radius: 4px; color: #b42318; }
+  .ok { color: #15803d; font-weight: 600; }
+  .warn { color: #b45309; font-weight: 600; }
+  .bad { color: #b91c1c; font-weight: 600; }
+  .info { color: #0e7490; font-weight: 600; }
+  .pill { display: inline-block; border-radius: 10px; padding: 1px 9px; font-size: 12px; font-weight: 600; }
+  .pill-p0 { background: #fde8e8; color: #b91c1c; }
+  .pill-p1 { background: #fff3e0; color: #c2410c; }
+  .pill-p2 { background: #e0f2fe; color: #0369a1; }
+  .pill-p3 { background: #f0f3f8; color: #475569; }
+  .pill-done { background: #dcfce7; color: #15803d; }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .foot { color: #64748b; font-size: 12px; margin-top: 24px; text-align: center; }
+  .chart-box { background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px rgba(16,24,40,.08); }
+  .kv { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; }
+  .kv b { color: #0e2a47; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <h1>煤炭行业报告工作台 · 深度诊断与优化建议</h1>
+  <div class="sub">诊断对象：<b>report_workbench.html</b>（单文件应用，19857 行 / 1.22MB）· 诊断日期：2026-10-08 · 方法：静态代码审阅 + 启动实测 + 浏览器端到端验证 · 修复状态：Q1–Q6/Q8/Q10/Q11 已于 2026-10-08 应用并回归通过；Q7/Q9/Q12/Q13 二期同日实施：缓存守卫、渲染防抖验证+压测+块高度缓存已实施（2000块 单块编辑重渲染 1608→103ms，快15.6x；冷热输出一致性验证通过）、导出实测（Word/PDF 生成成功；桌面端 Word/WPS/Edge 打开验证通过）、粘贴兼容修复（chartCleanCell 不再误删公式逗号）+回归用例；浏览器回归 18/18</div>
+  <div class="tags">
+    <span class="tag">启动验证通过</span>
+    <span class="tag">静态回归 53/53</span>
+    <span class="tag">浏览器 14/15</span>
+    <span class="tag">P0 无未决</span>
+    <span class="tag">P1 已修复 ✓</span><span class="tag">回归通过 ✓</span>
+  </div>
+</div>
+
+<h2>一、启动结果（已实测）</h2>
+<div class="card">
+  <div class="kv">
+    <span><b>服务状态</b>：<span class="ok">已启动</span>（127.0.0.1:8643，PID 20448）</span>
+    <span><b>访问地址</b>：<code>http://127.0.0.1:8643/report_workbench.html</code></span>
+    <span><b>环境</b>：Python 3.14.7 / 3.8.10 + Node v22.23.2</span>
+  </div>
+  <table style="margin-top:10px;">
+    <tr><th>验证项</th><th>结果</th><th>说明</th></tr>
+    <tr><td>HTTP 加载主页面</td><td class="ok">200</td><td>1,219,221 字节，标题命中</td></tr>
+    <tr><td>本地依赖库（11 个 script）</td><td class="ok">全部 200</td><td>echarts / quill / docx / pdf / xlsx 等均存在</td></tr>
+    <tr><td>静态回归 regress_static.py</td><td class="ok">53 PASS / 0 FAIL</td><td>语法块、锚点、关键函数、CSS、tpl 零残留（需先修正脚本内硬编码路径，见问题 Q2）</td></tr>
+    <tr><td>浏览器加载断言</td><td class="warn">14/15</td><td>唯一 FAIL 为回归脚本自身断言过时（空工作台无内容块），非应用缺陷，见问题 Q3</td></tr>
+    <tr><td>端到端渲染链路</td><td class="ok">通过</td><td>注入章节→应用自身 saveData→刷新→预览/编辑区/目录均正常渲染，随后已还原</td></tr>
+    <tr><td>控制台错误</td><td class="warn">1 个 404</td><td>favicon.ico 缺失（轻微，见问题 Q10）</td></tr>
+  </table>
+</div>
+
+<h2>二、工作台全景（已核实）</h2>
+<div class="card grid2">
+  <div>
+    <h3>模块构成（6 大模块）</h3>
+    <ul>
+      <li>首页（统计与快捷入口）</li>
+      <li>报告排版（Quill 2 富文本一体化）</li>
+      <li>数据图表（表格/Excel 粘贴/同比环比/多图并列）</li>
+      <li>图片库（集中管理与各模块调用）</li>
+      <li>照片处理（裁剪/压缩等）</li>
+      <li>使用指南</li>
+    </ul>
+  </div>
+  <div>
+    <h3>核心能力（按版本脉络 v2.3.3 → v2.10.1）</h3>
+    <ul>
+      <li>新闻章专属编辑、来源内容块（链接整篇粘贴）</li>
+      <li>六项增强：一键新期 / 期号存档切换 / 来源全局管理 / 章节字数预算 / 重复内容检测 / 图表模板库</li>
+      <li>链接库 + 更新状态可视化（未更新/已更新/不跟踪三态）</li>
+      <li>备份管理（自动备份 30s 节流、保留 10 份、导出备份包、恢复可撤销）+ 操作审计日志（200 条）</li>
+      <li>图表↔报告双向联动（插入报告、报告表格→图表）、图表数据按期号隔离</li>
+      <li>撤销/重做（50 步历史栈）、快捷键（Ctrl+S/Z/Y/F/P/Delete）、未保存离开提示、专注阅读模式、批量选择、大纲拖拽</li>
+    </ul>
+  </div>
+</div>
+<div class="card">
+  <h3>存储架构（代码核实行 5631–5860）</h3>
+  <p>IndexedDB（<code>coal_report_workbench_db</code>）为<b>权威存储</b>（保存始终写入），localStorage（<code>coal_report_workbench_data</code>）为快速缓存（IDB 成功后写入）；图表数据按 <code>ReportWorkbench_Chart_v1_&lt;期号&gt;</code> 隔离；期号存档与图表模板、备份库均存 IDB。首次打开自动导入 63 条标准链接（模板数据已内联于 HTML，行 19808 起）。</p>
+</div>
+
+<h2>三、历史评审问题落地核对（对照 2026-09-25/26 评审清单）</h2>
+<div class="card">
+  <table>
+    <tr><th>原编号</th><th>问题</th><th>当前状态</th><th>证据（行号）</th></tr>
+    <tr><td>S1 / T1</td><td>XSS：富文本白名单 + 导入链净化</td><td class="ok">已解决</td><td>sanitizeRichText(6238)、sanitizeReportData 导入调用(11903)</td></tr>
+    <tr><td>D1</td><td>tpl 模块死代码约 4500 行</td><td class="ok">已解决</td><td>grep「tpl」零残留，静态回归验证</td></tr>
+    <tr><td>D2</td><td>图表编辑写入无防抖</td><td class="ok">已解决</td><td>chartSaveDebounced 400ms(18530)</td></tr>
+    <tr><td>U1</td><td>撤销后刷新数据回退</td><td class="ok">已解决</td><td>undo/redo 直接 saveData + 清防抖定时器(5928/5935/5941/5948)</td></tr>
+    <tr><td>U2</td><td>无 Ctrl+S 等快捷键</td><td class="ok">已解决</td><td>initShortcuts(15874)，S/Z/Y/F/P/Delete</td></tr>
+    <tr><td>U3</td><td>复制照片无 PNG 降级</td><td class="ok">已解决</td><td>chartCopyChartPng 剪贴板拒绝→下载兜底(19474)</td></tr>
+    <tr><td>U6</td><td>无自动备份/变更摘要</td><td class="ok">已解决</td><td>backupNow/备份管理模态框/审计日志 AUDIT_KEY(8248)</td></tr>
+    <tr><td>R1 / O1</td><td>图表插入报告正文</td><td class="ok">已解决</td><td>chartInsertToReport / chartDoInsertReport</td></tr>
+    <tr><td>R4</td><td>报告表格→图表模块</td><td class="ok">已解决</td><td>行 18625 起</td></tr>
+    <tr><td>D4</td><td>图表数据按期号隔离</td><td class="ok">已解决</td><td>chartPeriodKey(18500)</td></tr>
+    <tr><td>F1–F6</td><td>六项增强（一键新期等）</td><td class="ok">已解决</td><td>v2.9.4–v2.9.9 版本区</td></tr>
+    <tr><td>U5</td><td>新闻条目随小节移动/删除悬挂</td><td class="ok">已解决</td><td>migrateNewsForChapter / migrateNewsForSec(6827/6905)</td></tr>
+    <tr><td>U7 / U1</td><td>窄视口布局塌缩</td><td class="ok">已解决</td><td>768/480 断点(3356/3387)，移动判定阈值 640(12490)</td></tr>
+    <tr><td>O5</td><td>依赖缺失自检</td><td class="warn">部分落地</td><td>__CDN_FAILED 收集 + toast 提示(5559)，尚无完整引导页</td></tr>
+    <tr><td>O3</td><td>localStorage 缓存瘦身/压缩</td><td class="bad">未做</td><td>仍全量 JSON 写入(5820–5823)，超配额仅 try/catch 静默</td></tr>
+    <tr><td>O2</td><td>大报告增量渲染/虚拟滚动</td><td class="bad">未做</td><td>renderEditor/renderPreview 全量重建</td></tr>
+    <tr><td>T4</td><td>导出兼容矩阵（Chrome/Edge/WPS）</td><td class="bad">未建</td><td>—</td></tr>
+    <tr><td>T2</td><td>Excel 粘贴（合并单元格/科学计数法）</td><td class="warn">部分落地</td><td>chartExpandMerged 已实现，科学计数法未实测</td></tr>
+  </table>
+</div>
+
+<h2>三·补、链接条目化改造（v2.11 已完成并验证）</h2>
+<div class="card">
+  <p><b>背景</b>：报告内容管理单元从「小节内块平铺」改为「链接条目」——每个链接（来源内容）下可挂载 <b>多个段落 + 多个图片 + H3/H4 子标题 + 表格</b>，条目挂在原小节下，与现有 63 条链接库打通。</p>
+  <table>
+    <tr><th>能力</th><th>实现与验证结果</th></tr>
+    <tr><td>数据模型</td><td>source 块新增内部 <code>blocks[]</code> 容器（p/text/h3/h4/image/table 复用现有结构）；无 blocks 时回退旧式单富文本，旧数据完全兼容</td></tr>
+    <tr><td>一键迁移</td><td>加载即迁移（<code>migrateLinkGroups</code>）：连续相同 linkId 的段落/图片/标题合并为一个链接条目，组内首个 H3/H4 提升为条目标题；无 linkId 的旧数据原位保留、零破坏；迁移标记 <code>_linkMigration=v1</code></td></tr>
+    <tr><td>条目编辑器</td><td>条目卡片内「条目内容管理区」：逐块编辑（正文/标题走四段 RTE、图片可上传/替换/图注/类型/对齐/宽度、表格可增删行列）、块级 ↑↓ 排序与删除、一键添加正文/图片/H3/H4/表格、「收纳本节块」把平铺块整体归入条目</td></tr>
+    <tr><td>预览/导出</td><td>条目标题 → 内部多段/多图/子标题/表格 → 「来源：…」尾行；章内图/表编号连续（图1-1、图1-2…）；Word 导出逐项渲染</td></tr>
+    <tr><td>统计与联动</td><td>章节字数、块完成度、来源列表段数、重复检测均计入条目内部块；内部块样式（对齐/颜色/加粗）可用</td></tr>
+    <tr><td>顺带修复</td><td><b>Word 导出正文段落丢失（历史遗留）</b>：docx.TextRun 实例不暴露 .text，<code>reportHtmlToWordParagraphs</code> 的 buildRun 读出空文本 → 改为纯数据对象传递，导出正文全部恢复</td></tr>
+  </table>
+  <p><b>验证</b>：静态回归 53/53、浏览器回归 18/18、console 0 错误；迁移样例（linkId 多段多图合并）、容器预览（编号/尾行）、条目编辑器（增删移/四段 RTE）、收纳（102 块移入）、Word 导出（标题/段落/图注/来源逐项核对通过）全部实测通过。</p>
+</div>
+
+<h2>四、待办问题清单（按优先级）</h2>
+<div class="card">
+  <table>
+    <tr><th>#</th><th>问题</th><th>证据（行号/文件）</th><th>严重级</th><th>优先级</th><th>建议</th></tr>
+    <tr>
+      <td>Q1</td><td><b>deepCloneReport 降级分支无限递归</b>：structuredClone 缺失或抛错时 <code>return deepCloneReport()</code> 自调用 → 栈溢出，撤销历史/删除等操作崩溃</td>
+      <td class="mono">5778–5782</td><td><span class="pill pill-p1">严重</span></td><td><span class="pill pill-p0">P1</span></td>
+      <td>降级改为 JSON 深拷贝（JSON.parse(JSON.stringify))，并补 try/catch 兜底</td>
+    </tr>
+    <tr>
+      <td>Q2</td><td><b>开发工具硬编码路径失效</b>：server_no_cache.py 的 DIR 与 regress_static.py 的 P 均写死 <code>D:\Desktop\…</code>，与实际路径（F 盘双嵌套目录）不符，开箱即坏</td>
+      <td class="mono">server_no_cache.py:9<br>regress_static.py:15</td><td><span class="pill pill-p1">严重</span></td><td><span class="pill pill-p0">P1</span></td>
+      <td>改为相对路径/脚本所在目录定位（os.path.dirname(__file__)）</td>
+    </tr>
+    <tr>
+      <td>Q3</td><td><b>浏览器回归断言过时</b>：断言导航项=5（实际 6 模块）；「报告块&gt;0」在空工作台必失败，未先造数据或改断言空态引导</td>
+      <td class="mono">regress_browser.py</td><td><span class="pill pill-p1">严重</span></td><td><span class="pill pill-p0">P1</span></td>
+      <td>导航数改 6；块断言改为「先注入种子数据再断言」或断言空态文案</td>
+    </tr>
+    <tr>
+      <td>Q4</td><td><b>版本标识不一致</b>：界面/首页/指南显示 v2.3.11、bat 标题 v2.3.3、指南「最后更新 2026-09-17」，而功能实际已迭代至 v2.10.1（备份目录 30 个版本）</td>
+      <td class="mono">3970 / 4001 / 4203 / 5244<br>start_workbench.bat</td><td><span class="pill pill-p2">一般</span></td><td><span class="pill pill-p1">P2</span></td>
+      <td>统一版本号常量（APP_VERSION），界面与指南引用同一来源；内置变更日志</td>
+    </tr>
+    <tr>
+      <td>Q5</td><td><b>清空数据后封面期号硬编码</b>：clearAllData 重置为 {month:8, year:2026, issue:13}，与当前时间脱节</td>
+      <td class="mono">11804</td><td><span class="pill pill-p2">一般</span></td><td><span class="pill pill-p1">P2</span></td>
+      <td>改为取系统当前年月，期号按最近一期 +1 或留空提示</td>
+    </tr>
+    <tr>
+      <td>Q6</td><td><b>旧流程文案残留</b>：「发送排版」出现在首页卡片与指南 3 处（模块已一体化，流程过时）</td>
+      <td class="mono">4190 / 5300 / 5304</td><td><span class="pill pill-p2">一般</span></td><td><span class="pill pill-p1">P2</span></td>
+      <td>文案对齐一体化流程（直接编辑+导出）</td>
+    </tr>
+    <tr>
+      <td>Q7</td><td><b>localStorage 全量 JSON 缓存无压缩</b>：大报告/图片多时静默超配额，无提示</td>
+      <td class="mono">5820–5823</td><td><span class="pill pill-p2">一般</span></td><td><span class="pill pill-p1">P2</span></td>
+      <td>缓存改存压缩快照或仅摘要；超配额时提示「建议导出备份」</td>
+    </tr>
+    <tr>
+      <td>Q8</td><td><b>启动脚本冗余且未接无缓存服务</b>：两份 bat（中文/英文）并存，中文版端口检测无 LISTENING 过滤（TIME_WAIT 误判）；server_no_cache.py 写好了却未接入，开发期刷新可能拿到旧页面</td>
+      <td class="mono">启动工作台.bat / start_workbench.bat</td><td><span class="pill pill-p2">一般</span></td><td><span class="pill pill-p1">P2</span></td>
+      <td>合并为一个启动脚本，默认调用无缓存服务，端口检测加 LISTENING 过滤</td>
+    </tr>
+    <tr>
+      <td>Q9</td><td><b>大报告渲染全量重建</b>：renderEditor/renderPreview 每次操作整树重绘，千块级上限未压测</td>
+      <td class="mono">renderEditor/renderPreview</td><td><span class="pill pill-p2">一般</span></td><td><span class="pill pill-p2">P2</span></td>
+      <td>压测确定阈值；编辑路径改脏块局部更新 + 目录增量刷新；必要时虚拟滚动</td>
+    </tr>
+    <tr>
+      <td>Q10</td><td><b>favicon.ico 缺失</b>：控制台 404 报错（轻微）</td>
+      <td class="mono">无 link rel=icon</td><td><span class="pill pill-p3">建议</span></td><td><span class="pill pill-p2">P3</span></td>
+      <td>补一个内联 SVG favicon</td>
+    </tr>
+    <tr>
+      <td>Q11</td><td><b>包内 5.2MB 死文件</b>：template_data.js（5MB）与 initial_template_links.js（174KB）未被 HTML 引用；模板数据已内联（约 170KB）</td>
+      <td class="mono">template_data.js / initial_template_links.js</td><td><span class="pill pill-p3">建议</span></td><td><span class="pill pill-p2">P3</span></td>
+      <td>删除或改为外链加载（省 5.2MB 体积与分发负担）</td>
+    </tr>
+    <tr>
+      <td>Q12</td><td><b>导出兼容矩阵未建立</b>（Chrome/Edge/WPS 的 Word/PDF 保真冒烟清单）</td>
+      <td class="mono">—</td><td><span class="pill pill-p3">建议</span></td><td><span class="pill pill-p2">P3</span></td>
+      <td>建清单：页数/字体/图片/目录逐项验证</td>
+    </tr>
+    <tr>
+      <td>Q13</td><td><b>Excel 粘贴增强未实测</b>：科学计数法（1E5）、公式值（= 前缀）、合并单元格展开的正确性缺少回归用例</td>
+      <td class="mono">chartExpandMerged</td><td><span class="pill pill-p3">建议</span></td><td><span class="pill pill-p2">P3</span></td>
+      <td>补粘贴解析单测/冒烟用例</td>
+    </tr>
+  </table>
+</div>
+
+<h2>五、优化路线图</h2>
+<div class="card grid2">
+  <div>
+    <h3>第一批 · 立即修复（约 0.5 天）</h3>
+    <ul>
+      <li>Q1 deepCloneReport 递归兜底（改 JSON 深拷贝）</li>
+      <li>Q2 工具脚本路径改为相对定位</li>
+      <li>Q3 回归断言更新（导航 6、空态断言）</li>
+      <li>Q5 封面期号取当前时间</li>
+      <li>Q6 旧文案清理、Q10 favicon</li>
+    </ul>
+    <h3>第二批 · 一期稳健（约 1 天）</h3>
+    <ul>
+      <li>Q4 版本号统一 + 内置变更日志</li>
+      <li>Q7 localStorage 缓存瘦身 + 超配额提示</li>
+      <li>Q8 启动脚本合并 + 接入无缓存服务</li>
+      <li>Q11 死文件清理（-5.2MB）</li>
+    </ul>
+  </div>
+  <div>
+    <h3>第三批 · 二期体验与扩展（约 1.5–2 天）</h3>
+    <ul>
+      <li>Q9 大报告增量渲染/局部更新 + 压测阈值</li>
+      <li>Q12 导出兼容矩阵（Chrome/Edge/WPS）</li>
+      <li>Q13 Excel 粘贴兼容回归用例</li>
+      <li>O5 依赖缺失引导页（替代 toast）</li>
+      <li>长期：模块化拆分、虚拟滚动、图表分类入口触屏适配</li>
+    </ul>
+    <h3>验收标准（第一批）</h3>
+    <ul>
+      <li>undo/删除等操作在无 structuredClone 环境不崩溃</li>
+      <li>regress_static.py / server_no_cache.py 双击即用</li>
+      <li>regress_browser.py 全断言通过（含空态场景）</li>
+      <li>清空后封面期号为当前年月</li>
+    </ul>
+  </div>
+</div>
+
+<h2>六、问题优先级 × 严重度矩阵（可视化）</h2>
+<div class="chart-box">
+  <svg viewBox="0 0 920 460" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:'Microsoft YaHei',sans-serif;">
+    <rect x="0" y="0" width="920" height="460" fill="#ffffff"/>
+    <text x="460" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#0e2a47">煤炭工作台 · 待办问题优先级×严重度矩阵</text>
+    <text x="460" y="50" text-anchor="middle" font-size="11" fill="#64748b">气泡大小 = 建议工作量（人时）· 颜色 = 修复批次（默认配色）</text>
+    <!-- 图例 -->
+    <circle cx="330" cy="70" r="7" fill="#5470c6"/><text x="344" y="74" font-size="11" fill="#334155">立即修（P1，3 项）</text>
+    <circle cx="500" cy="70" r="7" fill="#91cc75"/><text x="514" y="74" font-size="11" fill="#334155">一期（P2，5 项）</text>
+    <circle cx="676" cy="70" r="7" fill="#fac858"/><text x="690" y="74" font-size="11" fill="#334155">二期/三期（P2/P3，5 项）</text>
+    <!-- 网格线 -->
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="140" y1="110" x2="140" y2="420"/><line x1="390" y1="110" x2="390" y2="420"/><line x1="640" y1="110" x2="640" y2="420"/><line x1="890" y1="110" x2="890" y2="420"/>
+      <line x1="140" y1="110" x2="890" y2="110"/><line x1="140" y1="190" x2="890" y2="190"/><line x1="140" y1="270" x2="890" y2="270"/><line x1="140" y1="350" x2="890" y2="350"/><line x1="140" y1="420" x2="890" y2="420"/>
+    </g>
+    <!-- 轴标签 -->
+    <text x="265" y="440" text-anchor="middle" font-size="13" font-weight="600" fill="#0e2a47">P1（立即修）</text>
+    <text x="515" y="440" text-anchor="middle" font-size="13" font-weight="600" fill="#0e2a47">P2（近期）</text>
+    <text x="765" y="440" text-anchor="middle" font-size="13" font-weight="600" fill="#0e2a47">P3（建议）</text>
+    <text x="120" y="114" text-anchor="end" font-size="12" fill="#334155">致命</text>
+    <text x="120" y="194" text-anchor="end" font-size="12" fill="#334155">严重</text>
+    <text x="120" y="274" text-anchor="end" font-size="12" fill="#334155">一般</text>
+    <text x="120" y="354" text-anchor="end" font-size="12" fill="#334155">建议</text>
+    <!-- 立即修：P1 (x=265) -->
+    <!-- Q1 deepClone 递归：致命 -->
+    <circle cx="265" cy="130" r="16" fill="#5470c6" fill-opacity="0.55" stroke="#5470c6" stroke-width="1.5"/>
+    <text x="265" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Q1</text>
+    <!-- Q2 路径硬编码：严重 -->
+    <circle cx="265" cy="205" r="13" fill="#5470c6" fill-opacity="0.55" stroke="#5470c6" stroke-width="1.5"/>
+    <text x="265" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Q2</text>
+    <!-- Q3 回归断言：严重 -->
+    <circle cx="310" cy="225" r="13" fill="#5470c6" fill-opacity="0.55" stroke="#5470c6" stroke-width="1.5"/>
+    <text x="310" y="229" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Q3</text>
+    <!-- 一期：P2 (x=515) -->
+    <!-- Q4 版本不一致：一般 -->
+    <circle cx="500" cy="290" r="15" fill="#91cc75" fill-opacity="0.55" stroke="#91cc75" stroke-width="1.5"/>
+    <text x="500" y="294" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Q4</text>
+    <!-- Q5 封面硬编码：一般 -->
+    <circle cx="555" cy="305" r="10" fill="#91cc75" fill-opacity="0.55" stroke="#91cc75" stroke-width="1.5"/>
+    <text x="555" y="308" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">Q5</text>
+    <!-- Q6 旧文案：一般 -->
+    <circle cx="470" cy="320" r="10" fill="#91cc75" fill-opacity="0.55" stroke="#91cc75" stroke-width="1.5"/>
+    <text x="470" y="323" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">Q6</text>
+    <!-- Q7 缓存瘦身：一般 -->
+    <circle cx="535" cy="265" r="19" fill="#91cc75" fill-opacity="0.55" stroke="#91cc75" stroke-width="1.5"/>
+    <text x="535" y="269" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Q7</text>
+    <!-- Q8 启动脚本：一般 -->
+    <circle cx="585" cy="330" r="12" fill="#91cc75" fill-opacity="0.55" stroke="#91cc75" stroke-width="1.5"/>
+    <text x="585" y="334" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">Q8</text>
+    <!-- Q9 渲染全量重建：严重 -->
+    <circle cx="515" cy="185" r="24" fill="#91cc75" fill-opacity="0.55" stroke="#91cc75" stroke-width="1.5"/>
+    <text x="515" y="189" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Q9</text>
+    <!-- 二期/三期：P2/P3 (x=765) -->
+    <!-- Q12 导出矩阵：建议 -->
+    <circle cx="745" cy="360" r="10" fill="#fac858" fill-opacity="0.6" stroke="#fac858" stroke-width="1.5"/>
+    <text x="745" y="364" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">Q12</text>
+    <!-- Q13 Excel 粘贴：建议 -->
+    <circle cx="790" cy="375" r="10" fill="#fac858" fill-opacity="0.6" stroke="#fac858" stroke-width="1.5"/>
+    <text x="790" y="379" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">Q13</text>
+    <!-- Q10 favicon：建议 -->
+    <circle cx="810" cy="395" r="8" fill="#fac858" fill-opacity="0.6" stroke="#fac858" stroke-width="1.5"/>
+    <text x="810" y="399" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">Q10</text>
+    <!-- Q11 死文件：建议 -->
+    <circle cx="720" cy="385" r="8" fill="#fac858" fill-opacity="0.6" stroke="#fac858" stroke-width="1.5"/>
+    <text x="720" y="389" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">Q11</text>
+  </svg>
+  <p style="font-size:12px;color:#64748b;margin-top:6px;">口径：严重度=潜在影响（致命/严重/一般/建议）；优先级=修复批次；气泡半径=工作量估算（Q9≈24h、Q7≈4h，其余 0.5–2h）。Q1 位于「致命」档：老浏览器/异常数据下会导致撤销历史与删除操作栈溢出崩溃。</p>
+</div>
+
+<h2>七、验证方式与局限</h2>
+<div class="card">
+  <ul>
+    <li><b>验证方式</b>：① PowerShell/HTTP 层加载验证；② regress_static.py（修正路径后）53 项静态断言；③ 浏览器 bu 会话 15 项运行时断言 + 端到端注入渲染链路；④ 关键代码逐项定位（行号见问题表）。</li>
+    <li><b>覆盖范围</b>：启动链路、模块渲染、存储读写、安全净化、历史评审项落地核对。未覆盖：PDF/Word 实际导出文件在 WPS/Edge 的打开保真、Excel 科学计数法粘贴、千块级大报告压测（标注「未实测」，见 Q12/Q13/Q9）。</li>
+    <li><b>说明</b>：浏览器验证使用独立测试档案（种子数据已还原），不影响正常使用数据。</li>
+  </ul>
+</div>
+
+<div class="foot">煤炭行业报告工作台诊断报告 · 生成于 2026-10-08 · 工作台服务当前运行于 http://127.0.0.1:8643/report_workbench.html</div>
+</div>
+</body>
+</html>

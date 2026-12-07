@@ -1,0 +1,22 @@
+﻿--- 短标题文本（正文中小标题） ---
+p4 | 极有为的宏观政策， | font=NSimSun | size=11.0 | color=#221f1f | x0=70.7
+p4 | 彰显，新动能成长 | font=NSimSun | size=11.0 | color=#221f1f | x0=70.7
+p4 | 同比增长5.3%。 | font=NSimSun | size=11.0 | color=#221f1f | x0=70.7
+p4 | 产和供应业增长5.0%。 | font=SimSun | size=10.4 | color=#000000 | x0=70.9
+p5 | 国家统计局服务业调查中心首 | font=NSimSun | size=11.0 | color=#221f1f | x0=73.7
+p5 | 和供应业增长5.3%。 | font=NSimSun | size=11.0 | color=#221f1f | x0=51.0
+p5 | 较上月延长。 | font=NSimSun | size=11.0 | color=#221f1f | x0=51.2
+p6 | ，供需景气度偏弱。 | font=NSimSun | size=11.0 | color=#221f1f | x0=70.9
+p7 | 房地产开发投资完成情况 | font=SimHei | size=11.0 | color=#221f1f | x0=73.7
+p7 | 降19.1%。 | font=NSimSun | size=11.0 | color=#221f1f | x0=51.0
+p7 | 新建商品房销售和待售情况 | font=SimHei | size=11.0 | color=#221f1f | x0=73.7
+p8 | 方米，下降3.6%。 | font=NSimSun | size=11.0 | color=#221f1f | x0=67.2
+p9 | 馆住宿、飞机票、交通工具 | font=NSimSun | size=11.0 | color=#221f1f | x0=51.0
+p10 | 国家统计局城市司首 | font=NSimSun | size=11.0 | color=#221f1f | x0=93.5
+p10 | 发展，智 | font=NSimSun | size=11.0 | color=#221f1f | x0=490.0
+p10 | 消费较快增长，智能家 | font=NSimSun | size=11.0 | color=#221f1f | x0=70.9
+--- 正文行距（p3 相邻行 y 差值） ---
+行距分布: [(18.0, 2), (24.0, 1)]
+--- 页码样本（页脚） ---
+p4 num=01 font=MicrosoftYaHeiUI size=11.0 x0=532.5
+p6 num=03 font=MicrosoftYaHeiUI size=11.0 x0=532.5

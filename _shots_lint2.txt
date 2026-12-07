@@ -1,0 +1,204 @@
+﻿{
+  "src": "F:\\煤炭工作台_开发包_20260923_0958\\煤炭工作台_开发包_20260923_0958\\报告排版_单链接聚焦编辑_专家团评估与完善方案_20261009.html",
+  "url": "file:///F:/%E7%85%A4%E7%82%AD%E5%B7%A5%E4%BD%9C%E5%8F%B0_%E5%BC%80%E5%8F%91%E5%8C%85_20260923_0958/%E7%85%A4%E7%82%AD%E5%B7%A5%E4%BD%9C%E5%8F%B0_%E5%BC%80%E5%8F%91%E5%8C%85_20260923_0958/%E6%8A%A5%E5%91%8A%E6%8E%92%E7%89%88_%E5%8D%95%E9%93%BE%E6%8E%A5%E8%81%9A%E7%84%A6%E7%BC%96%E8%BE%91_%E4%B8%93%E5%AE%B6%E5%9B%A2%E8%AF%84%E4%BC%B0%E4%B8%8E%E5%AE%8C%E5%96%84%E6%96%B9%E6%A1%88_20261009.html",
+  "outdir": "F:\\煤炭工作台_开发包_20260923_0958\\煤炭工作台_开发包_20260923_0958\\_shots",
+  "include": [
+    "lint",
+    "screenshots",
+    "structure"
+  ],
+  "shots": {
+    "desktop": {
+      "screenshot": "F:\\煤炭工作台_开发包_20260923_0958\\煤炭工作台_开发包_20260923_0958\\_shots\\报告排版_单链接聚焦编辑_专家团评估与完善方案_20261009_desktop.jpg",
+      "screenshotBytes": 487576,
+      "truncated": false,
+      "structure": {
+        "title": "报告排版·单链接聚焦编辑改造｜专家团评估与完善方案",
+        "firstH1": "报告排版模块 · 单链接聚焦编辑改造",
+        "viewport": {
+          "w": 1424,
+          "h": 749
+        },
+        "fullpage": {
+          "w": 1424,
+          "h": 5152
+        },
+        "counts": {
+          "section": 0,
+          "h1": 1,
+          "h2": 6,
+          "img": 0,
+          "canvas": 0,
+          "svg": 0,
+          "links": 0,
+          "buttons": 0
+        }
+      },
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "horizontalOverflow": [],
+      "resourceErrors": [],
+      "clippedText": [
+        {
+          "tag": "div",
+          "text": "工作台改造方案 · 定稿 v1.1（已按用户确认更新）\n  报告排版模块 · 单链接聚焦编辑改造\n  左侧链接目录 + ",
+          "rect": [
+            200,
+            32,
+            1024,
+            267
+          ],
+          "clippedX": 0,
+          "clippedY": 75
+        }
+      ],
+      "clippedTextHint": "含义：overflow:hidden|clip 的容器把内部文本裁掉了。clippedX/Y 是被吃掉多少 px。已自动排除 text-overflow:ellipsis 单行截断和 -webkit-line-clamp 多行截断（这两个是设计意图）。 | 修法：把容器 height 改成 min-height、或允许内容溢出、或缩短文案。 | 豁免：(1) 5-20px 小值可能是行高/边距计算的边界抖动、动画过程中的瞬时状态；(2) 故意的 marquee/scroll 容器（虽然 overflow:hidden 但依赖 JS 滚动）。",
+      "emojiUsageWarning": [
+        {
+          "tag": "span",
+          "chars": "🔗",
+          "contextText": "🔗 名称 + 已更新/未更新"
+        },
+        {
+          "tag": "td",
+          "chars": "✏",
+          "contextText": "（9436 行）：「✏️ 一键编辑全部内容」弹框，Quill 富文本载入该链接全部文字块 + 媒体占位保序"
+        },
+        {
+          "tag": "li",
+          "chars": "✏",
+          "contextText": "：右侧顶部常驻「编辑」主按钮（弹框富文本）+ 总览区保留每块定位；原卡片内「✏️ 一键编辑」保留为次入口。"
+        }
+      ],
+      "emojiUsageHint": "warning · 含义：页面正文里检出 emoji 字符（U+1F300–U+1FAFF 或 U+2600–U+27BF 平面）。SKILL.md 视觉设计段明确禁用 emoji——不作图标、不作装饰、不放进数据。 | 修法：换成内联 SVG 图标（<svg viewBox=\"0 0 24 24\">）建立风格连贯的图标语言。 | 豁免：(1) **用户品牌资产明确包含 emoji**（罕见，但如即时通讯、社交媒体主题的产物合理）；(2) 主题本身就是关于 emoji 的（emoji 历史 / 表情包研究 / Unicode 演进）；(3) 引用某条真实文本原文（如推文截图的文字版），emoji 是内容而非装饰——保留原文可接受，但仍应权衡；(4) 装饰性 dingbat（如 U+2713 勾选符 ✓、U+2192 箭头 →、U+2605 星 ★）落入 U+2600–U+27BF 平面被误报的，如确认是符号非 emoji 可忽略。",
+      "reportSource": "cdp"
+    },
+    "mobile": {
+      "screenshot": "F:\\煤炭工作台_开发包_20260923_0958\\煤炭工作台_开发包_20260923_0958\\_shots\\报告排版_单链接聚焦编辑_专家团评估与完善方案_20261009_mobile.jpg",
+      "screenshotBytes": 692976,
+      "slices": [
+        "F:\\煤炭工作台_开发包_20260923_0958\\煤炭工作台_开发包_20260923_0958\\_shots\\报告排版_单链接聚焦编辑_专家团评估与完善方案_20261009_mobile_p1of3.jpg",
+        "F:\\煤炭工作台_开发包_20260923_0958\\煤炭工作台_开发包_20260923_0958\\_shots\\报告排版_单链接聚焦编辑_专家团评估与完善方案_20261009_mobile_p2of3.jpg",
+        "F:\\煤炭工作台_开发包_20260923_0958\\煤炭工作台_开发包_20260923_0958\\_shots\\报告排版_单链接聚焦编辑_专家团评估与完善方案_20261009_mobile_p3of3.jpg"
+      ],
+      "sliceHint": "主图过阈值（字节>800KB 或 高度>4000px），已按 3200px 切片。若主图 Read 失败，改读 slices 里各分片。",
+      "truncated": false,
+      "structure": {
+        "title": "报告排版·单链接聚焦编辑改造｜专家团评估与完善方案",
+        "firstH1": "报告排版模块 · 单链接聚焦编辑改造",
+        "viewport": {
+          "w": 500,
+          "h": 693
+        },
+        "fullpage": {
+          "w": 500,
+          "h": 6748
+        },
+        "counts": {
+          "section": 0,
+          "h1": 1,
+          "h2": 6,
+          "img": 0,
+          "canvas": 0,
+          "svg": 0,
+          "links": 0,
+          "buttons": 0
+        }
+      },
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "horizontalOverflow": [],
+      "resourceErrors": [],
+      "overlappingText": [
+        {
+          "a": {
+            "tag": "b",
+            "text": "当前章节内该链接内容聚焦展示",
+            "rect": [
+              61,
+              3808,
+              196,
+              19
+            ]
+          },
+          "b": {
+            "tag": "b",
+            "text": "当前选中章节内",
+            "rect": [
+              61,
+              3808,
+              392,
+              45
+            ]
+          },
+          "intersectPx": 3724,
+          "coverRatio": 1
+        },
+        {
+          "a": {
+            "tag": "b",
+            "text": "默认载入",
+            "rect": [
+              61,
+              4040,
+              56,
+              19
+            ]
+          },
+          "b": {
+            "tag": "b",
+            "text": "当前章节内、链接名称一致的全部内容块（文档中相邻的块）",
+            "rect": [
+              61,
+              4040,
+              394,
+              45
+            ]
+          },
+          "intersectPx": 1064,
+          "coverRatio": 1
+        }
+      ],
+      "overlappingTextHint": "含义：两个含文字的元素 bounding rect 有交集。典型 case：绝对定位徽章/浮层压到内容文字上、卡片尺寸没对齐。coverRatio 是交集面积占较小元素面积的比例，越大越可疑。 | 修法：调整定位、给徽章预留空间、或缩小重叠元素之一。 | 豁免：(1) 故意的视觉层叠（如卡片右上角小 badge 落在卡片 padding 空隙里没盖文字），可对着截图确认后忽略；(2) coverRatio < 0.1 且截图看不出问题的，多半是亚像素抖动。",
+      "clippedText": [
+        {
+          "tag": "div",
+          "text": "工作台改造方案 · 定稿 v1.1（已按用户确认更新）\n  报告排版模块 · 单链接聚焦编辑改造\n  左侧链接目录 + ",
+          "rect": [
+            12,
+            16,
+            476,
+            314
+          ],
+          "clippedX": 0,
+          "clippedY": 28
+        }
+      ],
+      "clippedTextHint": "含义：overflow:hidden|clip 的容器把内部文本裁掉了。clippedX/Y 是被吃掉多少 px。已自动排除 text-overflow:ellipsis 单行截断和 -webkit-line-clamp 多行截断（这两个是设计意图）。 | 修法：把容器 height 改成 min-height、或允许内容溢出、或缩短文案。 | 豁免：(1) 5-20px 小值可能是行高/边距计算的边界抖动、动画过程中的瞬时状态；(2) 故意的 marquee/scroll 容器（虽然 overflow:hidden 但依赖 JS 滚动）。",
+      "emojiUsageWarning": [
+        {
+          "tag": "span",
+          "chars": "🔗",
+          "contextText": "🔗 名称 + 已更新/未更新"
+        },
+        {
+          "tag": "td",
+          "chars": "✏",
+          "contextText": "（9436 行）：「✏️ 一键编辑全部内容」弹框，Quill 富文本载入该链接全部文字块 + 媒体占位保序"
+        },
+        {
+          "tag": "li",
+          "chars": "✏",
+          "contextText": "：右侧顶部常驻「编辑」主按钮（弹框富文本）+ 总览区保留每块定位；原卡片内「✏️ 一键编辑」保留为次入口。"
+        }
+      ],
+      "emojiUsageHint": "warning · 含义：页面正文里检出 emoji 字符（U+1F300–U+1FAFF 或 U+2600–U+27BF 平面）。SKILL.md 视觉设计段明确禁用 emoji——不作图标、不作装饰、不放进数据。 | 修法：换成内联 SVG 图标（<svg viewBox=\"0 0 24 24\">）建立风格连贯的图标语言。 | 豁免：(1) **用户品牌资产明确包含 emoji**（罕见，但如即时通讯、社交媒体主题的产物合理）；(2) 主题本身就是关于 emoji 的（emoji 历史 / 表情包研究 / Unicode 演进）；(3) 引用某条真实文本原文（如推文截图的文字版），emoji 是内容而非装饰——保留原文可接受，但仍应权衡；(4) 装饰性 dingbat（如 U+2713 勾选符 ✓、U+2192 箭头 →、U+2605 星 ★）落入 U+2600–U+27BF 平面被误报的，如确认是符号非 emoji 可忽略。",
+      "reportSource": "cdp"
+    }
+  },
+  "engine": "chrome_cli",
+  "chromiumExec": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "engineDegraded": true,
+  "engineDegradedReason": "playwright 未装",
+  "elapsedSec": 13.42
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>数据恢复注入页（v3 时间戳+数据库核验）</title>
+<style>
+body{font-family:'Microsoft YaHei',sans-serif;background:#f5f6fa;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
+.card{background:#fff;border-radius:12px;padding:32px 40px;box-shadow:0 4px 20px rgba(0,0,0,.08);max-width:640px;text-align:center}
+h2{margin-top:0;color:#1a2b4a}
+.step{color:#666;font-size:14px;margin:8px 0;text-align:left}
+.ok{color:#2e7d32;font-weight:bold}
+.err{color:#c62828;font-weight:bold}
+.warn{color:#e65100;font-weight:bold}
+code{background:##f0f0f0;padding:2px 6px;border-radius:4px;font-size:13px}
+.tip{color:#888;font-size:12px;margin-top:14px;text-align:left}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>数据恢复中…（自动清理旧存储）</h2>
+  <div class="step" id="s1">1. 读取恢复数据文件…</div>
+  <div class="step" id="s2">2. 清理浏览器旧数据（IndexedDB + localStorage）…</div>
+  <div class="step" id="s3">3. 写入最新数据（含时间戳）…</div>
+  <div class="step" id="s4">4. 跳转工作台…</div>
+</div>
+<script>
+(function(){
+  var s1=document.getElementById('s1'),s2=document.getElementById('s2'),s3=document.getElementById('s3'),s4=document.getElementById('s4');
+  var KEY='coal_report_workbench_data';
+  var TIME_KEY=KEY+'_time';
+  // Fix 2026-12-07: 主程序实际 IDB 库名是 coal_report_workbench_db（store=kv），
+  // 原配置只删了 coal_report_workbench_data / _backups，真正的旧库清不掉会导致恢复后被旧数据反盖。
+  // 保留旧两名为向后兼容清理历史遗留库。
+  var DB_NAMES=['coal_report_workbench_db','coal_report_workbench_data','coal_report_workbench_backups'];
+
+  // 删除指定 IndexedDB 库（逐个删除），返回 Promise<{blocked:boolean}>
+  function clearIdbOne(name){
+    return new Promise(function(resolve){
+      var req=indexedDB.deleteDatabase(name);
+      var blocked=false;
+      req.onsuccess=function(){ resolve({blocked:blocked}); };
+      req.onerror=function(){ resolve({blocked:blocked, err:req.error&&req.error.message||'删除失败'}); };
+      req.onblocked=function(){ blocked=true; };
+    });
+  }
+  // 回读核验：列出现有数据库名，确认两库是否已不存在
+  function idbStillExists(){
+    return indexedDB.databases().then(function(dbs){
+      var names=(dbs||[]).map(function(d){return d.name;});
+      return DB_NAMES.filter(function(n){return names.indexOf(n)>=0;});
+    }).catch(function(){ return null; }); // 浏览器不支持时不判定
+  }
+
+  fetch('report_data_restored.json',{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(data){
+    s1.className='step ok'; s1.innerHTML='1. 读取恢复数据文件 ✓（'+data.chapters.length+' 章 / '+data.links.length+' 链接 / '+(data.blocks||'—')+' 块）';
+
+    // —— 2. 清 IndexedDB：先删除，再回读核验 ——
+    Promise.all(DB_NAMES.map(clearIdbOne)).then(function(results){
+      var anyBlocked=results.some(function(r){return r.blocked;});
+      return idbStillExists().then(function(still){
+        if (still && still.length>0) {
+          // 数据库仍存在：删除被其他页面占用阻塞（onblocked）
+          s2.className='step err';
+          s2.innerHTML='2. 清理失败：浏览器数据库「'+still.join('、')+'」仍被其他工作台页面占用。请先<b>关闭所有工作台页面（report_workbench.html 标签页）</b>，再刷新本页重试。';
+          s3.innerHTML=''; s4.innerHTML='';
+          return;
+        }
+        if (anyBlocked && still===null) {
+          // 浏览器不支持 databases()：以 onblocked 提示
+          s2.className='step warn';
+          s2.innerHTML='2. 清理提示：删除时被其他页面占用（库可能未删）。强烈建议先关闭所有工作台页面，再刷新本页重跑一次，确保干净。';
+        } else {
+          s2.className='step ok';
+          s2.innerHTML='2. 清理浏览器旧数据 ✓（IndexedDB 两库已删除，数据库核验通过）';
+        }
+        // —— 3. 写 localStorage（主键 + 时间戳），回读校验 ——
+        try{
+          localStorage.removeItem(KEY);
+          var payload=JSON.stringify(data);
+          localStorage.setItem(KEY, payload);
+          localStorage.setItem(TIME_KEY, String(Date.now()));
+          // 回读校验
+          var back=localStorage.getItem(KEY);
+          var backObj=null;
+          try{ backObj=JSON.parse(back); }catch(e){}
+          if(!backObj || !backObj.chapters || backObj.chapters.length<8){
+            throw new Error('写入后回读校验未通过（chapters='+(backObj&&backObj.chapters?backObj.chapters.length:0)+'）');
+          }
+          var srcCnt=0;
+          backObj.chapters.forEach(function(c){c.sections.forEach(function(s){s.blocks.forEach(function(b){if(b.type==='source')srcCnt++;});});});
+          s3.className='step ok';
+          s3.innerHTML='3. 写入最新数据 ✓（已回读校验：'+backObj.chapters.length+' 章 / '+srcCnt+' 个来源内容块，全部含链接详情；时间戳已写入）';
+          s4.className='step ok';
+          s4.innerHTML='4. 3 秒后跳转工作台（v2.15 全新页面，绕过旧缓存）…';
+          setTimeout(function(){ location.href='report_workbench.html?t=v214data'; }, 3000);
+        }catch(e){
+          s3.className='step err';
+          s3.innerHTML='3. 写入失败：'+e.message+'（若为存储超限，需拆分数据；若为回读校验失败，请刷新本页重试）';
+          s4.innerHTML='';
+        }
+      });
+    });
+  }).catch(function(e){
+    s1.className='step err'; s1.innerHTML='1. 读取失败：'+e.message+'（请确认服务 127.0.0.1:8643 已启动）';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# ===== 版本历史快照目录（体积大，靠文件系统保留）=====
+_backup/
+backups/
+_shots/
+
+# ===== 报告数据文件（运行时数据，非代码；靠坚果云 + Windows.old 兜底）=====
+report_2026-09_backup.json
+report_2026-09_workbench.json
+report_data_restored.json
+工作台云端备份_*.json
+style_v223.json
+
+# ===== 一次性修复备份（修复已验证，无需入库）=====
+*.bak_20261207
+
+# ===== 临时预览缓存 =====
+.preview/
+
+# ===== 系统与编辑器临时文件 =====
+~$*
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ===== Python 缓存 =====
+__pycache__/
+*.pyc

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新闻章专属编辑 规划方案</title>
+<style>
+  :root{
+    --bg:#0d1424; --panel:#141d33; --panel2:#0f1a2e; --line:#233250;
+    --txt:#dbe7f5; --sub:#8aa0c0; --muted:#5f7396;
+    --cyan:#00d4ff; --blue:#3b82f6; --green:#52c41a; --purple:#a855f7; --red:#ef4444; --amber:#f59e0b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--txt);font:14px/1.75 "Microsoft YaHei","PingFang SC",sans-serif;padding:40px 20px;}
+  .wrap{max-width:980px;margin:0 auto;}
+  h1{font-size:26px;color:var(--cyan);margin-bottom:6px;letter-spacing:.5px;}
+  .sub{color:var(--sub);font-size:13px;margin-bottom:28px;}
+  h2{font-size:18px;color:var(--cyan);margin:34px 0 14px;padding-left:10px;border-left:3px solid var(--cyan);}
+  h3{font-size:15px;color:#bfd8f5;margin:20px 0 8px;}
+  p{color:var(--txt);margin-bottom:10px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px;}
+  .tag{display:inline-block;padding:1px 8px;border-radius:4px;font-size:11px;margin-right:6px;vertical-align:middle;}
+  .tag-cy{background:rgba(0,212,255,.12);color:var(--cyan);border:1px solid rgba(0,212,255,.3);}
+  .tag-gr{background:rgba(82,196,26,.12);color:var(--green);border:1px solid rgba(82,196,26,.3);}
+  .tag-pu{background:rgba(168,85,247,.12);color:var(--purple);border:1px solid rgba(168,85,247,.3);}
+  .tag-am{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.3);}
+  table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13px;}
+  th{background:var(--panel2);color:var(--cyan);text-align:left;padding:8px 12px;border:1px solid var(--line);font-weight:600;}
+  td{padding:8px 12px;border:1px solid var(--line);color:var(--txt);vertical-align:top;}
+  td code, p code{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.25);color:#7de7ff;border-radius:4px;padding:0 5px;font-size:12px;font-family:Consolas,monospace;}
+  pre{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:12px;color:#9fd8ff;overflow-x:auto;font-family:Consolas,monospace;line-height:1.6;margin:8px 0;}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0;}
+  .fnode{flex:1;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;position:relative;}
+  .fnode .ft{font-size:13px;font-weight:600;color:var(--cyan);margin-bottom:4px;}
+  .fnode .fd{font-size:12px;color:var(--sub);line-height:1.5;}
+  .fnode .fn{position:absolute;top:-9px;left:12px;background:var(--bg);padding:0 6px;font-size:10px;color:var(--muted);}
+  .farrow{align-self:center;color:var(--muted);font-size:18px;flex:0 0 auto;}
+  .num{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--cyan);color:#06213a;font-size:12px;font-weight:700;align-items:center;justify-content:center;margin-right:8px;flex:0 0 auto;}
+  .qa{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:12px 16px;margin:8px 0;}
+  .qa .qt{font-weight:600;color:var(--amber);margin-bottom:4px;}
+  .qa .qo{margin:6px 0 0 18px;font-size:13px;color:var(--txt);}
+  .qa .qo b{color:var(--cyan);}
+  .tip{background:rgba(0,212,255,.05);border:1px dashed rgba(0,212,255,.35);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--sub);margin:10px 0;}
+  ul,ol{margin:6px 0 10px 22px;}
+  li{margin-bottom:4px;}
+  .footer{margin-top:40px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px;}
+  .svgbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;overflow-x:auto;}
+  .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;border:1px solid var(--line);color:var(--sub);margin:2px 4px 2px 0;background:var(--panel);}
+  .badge.on{background:rgba(0,212,255,.15);color:var(--cyan);border-color:var(--cyan);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>新闻章专属编辑 · 功能规划方案</h1>
+<div class="sub">煤炭行业月度研究报告工作台 · 面向「第三章·行业新闻」的结构化录入与管理（方案待确认，确认后再开发）</div>
+
+<!-- ============ 一、借鉴分析 ============ -->
+<h2>一、借鉴分析：系统内已有能力可直接复用</h2>
+<div class="card">
+<p>您提到「看了解的系统中有没有类似功能可以借鉴」——经排查，工作台现有模块中 <b>链接管理（M4）</b> 与 <b>图片库</b> 已具备与本需求高度同构的交互范式，可直接复用其成熟模式，无需自研新交互框架：</p>
+<table>
+<tr><th>现有能力</th><th>所在模块</th><th>可借鉴点（直接复用）</th></tr>
+<tr><td><b>字段式录入表单</b></td><td>链接管理模态框（关键词 / 链接地址 / 来源 / 备注 + 列表 + 新增/编辑/删除）</td><td>新闻录入表单（标题/正文/链接/来源/分类）与之同构，沿用「表单 + 列表 + 增删改」交互骨架</td></tr>
+<tr><td><b>列表卡片管理</b></td><td>图片库模块（网格卡片 + 上传新增 + 重命名编辑 + 删除 + 拖拽/按钮排序）</td><td>新闻列表的卡片式管理、空态引导、删除确认、排序交互直接沿用</td></tr>
+<tr><td><b>富文本录入</b></td><td>Quill 官方编辑器（已集成 mountRTE）</td><td>新闻正文录入直接用现有 Quill（标题可带格式），不重复造轮子</td></tr>
+<tr><td><b>数据随期号隔离</b></td><td>图表模块 chartPeriodKey 机制</td><td>新闻数据同样按报告期号存储隔离，换期不串数据</td></tr>
+<tr><td><b>报告块渲染管线</b></td><td>renderBlockEditor / buildPaginatedBody</td><td>新闻条目转成标准块序列渲染，<b>预览/打印样式零新增</b>（沿用 h4 标题、正文样式）</td></tr>
+</table>
+<div class="tip">核心原则：交互框架「借」链接管理与图片库，正文录入「借」Quill，渲染「借」既有块管线——全部复用已验证的官方/既有能力，符合「用成熟工具、不自研」的既定规范。</div>
+</div>
+
+<!-- ============ 二、整体架构示意 ============ -->
+<h2>二、整体架构示意</h2>
+<div class="card">
+<div class="svgbox">
+<svg viewBox="0 0 940 250" width="100%" style="max-width:940px;display:block;">
+  <!-- 录入 -->
+  <rect x="10" y="40" width="180" height="120" rx="10" fill="#141d33" stroke="#00d4ff" stroke-width="1.5"/>
+  <text x="100" y="66" text-anchor="middle" fill="#00d4ff" font-size="14" font-weight="700">新闻录入表单</text>
+  <text x="100" y="88" text-anchor="middle" fill="#8aa0c0" font-size="12">分类 / 标题 / 正文(Quill)</text>
+  <text x="100" y="108" text-anchor="middle" fill="#8aa0c0" font-size="12">来源 / 链接 / 日期</text>
+  <text x="100" y="140" text-anchor="middle" fill="#5f7396" font-size="11">借鉴：链接管理表单</text>
+
+  <text x="230" y="102" fill="#5f7396" font-size="20">→</text>
+
+  <!-- 数据层 -->
+  <rect x="280" y="40" width="180" height="120" rx="10" fill="#141d33" stroke="#52c41a" stroke-width="1.5"/>
+  <text x="370" y="66" text-anchor="middle" fill="#52c41a" font-size="14" font-weight="700">newsItems[]</text>
+  <text x="370" y="88" text-anchor="middle" fill="#8aa0c0" font-size="12">{ id, category, title,</text>
+  <text x="370" y="108" text-anchor="middle" fill="#8aa0c0" font-size="12">body, source, link,</text>
+  <text x="370" y="128" text-anchor="middle" fill="#8aa0c0" font-size="12">date, order }</text>
+  <text x="370" y="148" text-anchor="middle" fill="#5f7396" font-size="11">随报告期号隔离存储</text>
+
+  <text x="500" y="102" fill="#5f7396" font-size="20">→</text>
+
+  <!-- 编辑区 -->
+  <rect x="550" y="40" width="180" height="120" rx="10" fill="#141d33" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="640" y="66" text-anchor="middle" fill="#a855f7" font-size="14" font-weight="700">新闻章编辑区</text>
+  <text x="640" y="88" text-anchor="middle" fill="#8aa0c0" font-size="12">分类标签 + 新闻卡片</text>
+  <text x="640" y="108" text-anchor="middle" fill="#8aa0c0" font-size="12">新增 / 编辑 / 删除 / 排序</text>
+  <text x="640" y="140" text-anchor="middle" fill="#5f7396" font-size="11">借鉴：图片库卡片管理</text>
+
+  <text x="770" y="102" fill="#5f7396" font-size="20">→</text>
+
+  <!-- 预览 -->
+  <rect x="820" y="40" width="110" height="120" rx="10" fill="#141d33" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="875" y="70" text-anchor="middle" fill="#3b82f6" font-size="13" font-weight="700">报告预览</text>
+  <text x="875" y="92" text-anchor="middle" fill="#8aa0c0" font-size="11">转标准块序列</text>
+  <text x="875" y="112" text-anchor="middle" fill="#8aa0c0" font-size="11">h4标题+正文+来源</text>
+  <text x="875" y="140" text-anchor="middle" fill="#5f7396" font-size="11">沿用既有样式</text>
+
+  <!-- 底部说明 -->
+  <text x="470" y="205" text-anchor="middle" fill="#5f7396" font-size="12">录入 → 结构化存储 → 卡片管理 → 按报告既有样式渲染（预览/打印/导出 Word 全自动包含）</text>
+</svg>
+</div>
+<p style="font-size:12.5px;color:var(--sub);">示意：新闻数据与散块分离存储（newsItems），渲染时统一转成报告既有块序列，<b>预览层格式样式零改动</b>。</p>
+</div>
+
+<!-- ============ 三、功能规划 ============ -->
+<h2>三、功能规划</h2>
+
+<h3>3.1 新闻章识别（手动标记为主 · 自动建议为辅）</h3>
+<div class="card">
+<p><span class="tag tag-cy">主入口 · 手动标记</span> 不依赖标题，任何章节都可启用：</p>
+<ul>
+  <li>每个章节操作菜单提供「设为新闻章 / 取消新闻章」按钮，与章节标题无关——即使章名叫「煤炭行业发展动向」「行业综述」等特殊名称，也能一键启用 / 停用；</li>
+  <li>启用后章节标题旁显示「<span class="tag tag-cy">新闻章</span>」徽章，一目了然。</li>
+</ul>
+<p><span class="tag tag-gr">辅助 · 自动建议</span> 仅作提醒，不强依赖：</p>
+<ul>
+  <li>章节标题含「新闻 / 动态 / 动向 / 资讯 / 快讯 / 要闻 / 时讯 / 报道 / 观察 / 观点 / 政策动向」等关键词时，提示"此章像行业新闻，是否启用新闻模式？"，用户确认后启用；</li>
+  <li>识别不到或识别错误都不影响——手动标记随时可开可关，识别只是锦上添花。</li>
+</ul>
+<div class="tip">真正的启用入口是章节菜单的「设为新闻章」按钮；自动识别只做建议提醒。因此第三章叫「煤炭行业发展动向」也能正常启用新闻模式。</div>
+</div>
+
+<h3>3.2 章节内部结构：三分类小节</h3>
+<div class="card">
+<p><span class="tag tag-gr">推荐</span> 新闻章自动维护三个小节，与三类新闻一一对应：</p>
+<div>
+  <span class="badge on">政策动向</span>
+  <span class="badge on">行业资讯</span>
+  <span class="badge on">新锐观点</span>
+</div>
+<p style="margin-top:10px;">三个小节编号自动生成（如 3.1 / 3.2 / 3.3），小节名可改；新增新闻时选定分类，自动插入对应小节。原手动粘贴的散块保留、与新闻条目共存（新闻条目以小节为单位插入，可自由混排）。</p>
+</div>
+
+<h3>3.3 新闻数据模型</h3>
+<div class="card">
+<p>独立字段存储（不混入散块文本），随报告期号隔离：</p>
+<pre>reportData.newsItems: [{
+  id:       "n_xxxx",          // 唯一 id
+  category: "policy|info|view",// 政策动向 / 行业资讯 / 新锐观点
+  title:    "…",               // 新闻标题（必填）
+  body:     "…",               // 正文（Quill 富文本 HTML）
+  source:   "…",               // 来源名称（可选）
+  link:     "https://…",       // 链接地址（可选，可从链接库选择）
+  date:     "2026-09-26",      // 日期（可选，默认当天）
+  order:    0                  // 分类内排序
+}]</pre>
+<div class="tip">优点：新闻作为结构化数据可整体新增/删除/编辑/排序，不依赖「逐块粘贴」；渲染时再转块，数据与展示解耦。</div>
+</div>
+
+<h3>3.4 编辑区：新闻列表管理（新闻章展开后）</h3>
+<div class="card">
+<p>新闻章展开后，编辑区呈现<b>新闻管理视图</b>（替代逐段粘贴体验）：</p>
+<ul>
+  <li><b>分类标签页</b>：全部 / 政策动向 / 行业资讯 / 新锐观点，点击过滤；</li>
+  <li><b>「+ 新增新闻」</b>主按钮（分类标签页右上角）；</li>
+  <li><b>新闻卡片</b>：分类徽章 + 标题 + 来源 + 日期 + 链接标识，卡片即条目预览；</li>
+  <li>卡片操作：<b>编辑 / 删除（确认弹窗）/ 上移 / 下移</b>（分类内排序）；</li>
+  <li>空态引导：「本类暂无新闻，点击上方按钮添加」。</li>
+</ul>
+</div>
+
+<h3>3.5 录入 / 编辑表单（模态框）</h3>
+<div class="card">
+<p>字段与交互沿用链接管理模态框骨架：</p>
+<table>
+<tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr>
+<tr><td>分类</td><td>单选（三类）</td><td>是</td><td>决定插入哪个小节</td></tr>
+<tr><td>标题</td><td>单行文本</td><td>是</td><td>新闻标题</td></tr>
+<tr><td>正文</td><td>Quill 富文本</td><td>否</td><td>可带格式，所见即所得</td></tr>
+<tr><td>来源</td><td>单行文本</td><td>否</td><td>如：国家统计局</td></tr>
+<tr><td>链接</td><td>URL 输入 + 「从链接库选择」</td><td>否</td><td>复用链接库数据</td></tr>
+<tr><td>日期</td><td>日期输入</td><td>否</td><td>默认当天</td></tr>
+</table>
+<p style="margin-top:8px;">底部：取消 / 确定（确定后整条新闻插入对应小节并刷新编辑区与预览）。</p>
+</div>
+
+<h3>3.6 插入与预览渲染（零新增预览样式）</h3>
+<div class="card">
+<p>「确定」后，新闻条目转成报告<b>既有块序列</b>渲染：</p>
+<ul>
+  <li><b>h4 标题块</b>（自动编号，如「3.1.1」）+ <b>正文块</b>（Quill 内容）；</li>
+  <li>来源与链接以小字尾行块呈现（沿用既有来源显示样式，编号不计入标题编号）；</li>
+  <li>走既有 <code>buildPaginatedBody</code> 分页管线 → 预览、打印、导出 Word <b>自动包含、格式一致</b>；</li>
+  <li><b>预览渲染层（页面间距 / 字体 / 段前段后 / 目录）完全不动</b>。</li>
+</ul>
+<div class="tip">编辑新闻 = 更新对应块内容；删除新闻 = 移除对应块并清理记录；排序 = 调整块顺序。编辑区看到的「卡片」与预览看到的「报告块」是同一数据的两种视图。</div>
+</div>
+
+<h3>3.7 兼容与边界</h3>
+<div class="card">
+<ul>
+  <li>非新闻章完全不受影响，编辑体验照旧；</li>
+  <li>新闻章原有散块（已粘贴内容）保留，可与新闻条目共存、自由排序；</li>
+  <li>删除新闻章标记即恢复普通编辑模式（新闻数据保留，可再次启用）；</li>
+  <li>数据随期号隔离，切换报告期互不干扰；</li>
+  <li>全部复用既有函数（addBlock / removeBlock / moveBlock / 链接库 / Quill），回归脚本兜底。</li>
+</ul>
+</div>
+
+<!-- ============ 四、待确认 ============ -->
+<h2>四、请您确认的关键点</h2>
+<div class="qa"><div class="qt">Q1 · 新闻章识别方式</div>
+<div class="qo"><b>推荐</b>：自动关键词识别 + 章节菜单手动标记（双保险）。是否认可？</div></div>
+<div class="qa"><div class="qt">Q2 · 三分类与小节的关系</div>
+<div class="qo"><b>推荐</b>：新闻章下自动维护「政策动向 / 行业资讯 / 新锐观点」三个小节，新闻按分类插入对应小节。是否认可？还是希望单小节内分组展示？</div></div>
+<div class="qa"><div class="qt">Q3 · 预览呈现样式</div>
+<div class="qo"><b>推荐</b>：沿用现有 h4 标题 + 正文 + 小字来源样式，预览层零新增。是否认可？（也可选择：标题加粗正文等轻量区分，但不动版面格式）</div></div>
+<div class="qa"><div class="qt">Q4 · 日期字段与排序</div>
+<div class="qo">是否需要「新闻日期」字段，并按日期自动排序（最新在前）？<b>推荐</b>：保留日期字段、支持手动排序为主（与章节内排序一致），日期仅展示。是否认可？</div></div>
+<div class="qa"><div class="qt">Q5 · 链接来源</div>
+<div class="qo"><b>推荐</b>：支持手动输入 URL + 从既有「链接库」选择两条路径。是否认可？</div></div>
+
+<!-- ============ 五、实施 ============ -->
+<h2>五、实施范围与风险</h2>
+<div class="card">
+<table>
+<tr><th>项</th><th>说明</th></tr>
+<tr><td>改动范围</td><td>新增 newsItems 数据字段与新闻管理 UI；新闻章小节结构；新闻条目↔块序列双向同步；不动预览渲染层、不动其他章节</td></tr>
+<tr><td>回归保障</td><td>regress_static.py 53 项 + 浏览器实测（新闻增删改、插入、预览、导出）</td></tr>
+<tr><td>主要风险</td><td>新闻条目与散块混排时的顺序一致性（用统一块序列解决）；低——均在既有架构内扩展</td></tr>
+<tr><td>参考基准</td><td>链接管理模态框 + 图片库 + Quill + 块渲染管线（全部已验证）</td></tr>
+</table>
+</div>
+
+<div class="footer">煤炭工作台 · 新闻章专属编辑功能规划 · v1.0（方案稿，待确认） · 2026-09-26</div>
+</div>
+</body>
+</html>

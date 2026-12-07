@@ -1,0 +1,15 @@
+﻿PAGES: 83
+PAGE_SIZE: 612.0 x 792.0
+--- 标题样式汇总 ---
+H1 | 第1 章  7 月国内宏观环境分析 | font=SimHei | size=22.0 | color=#2a5f97 | x0=156.3 | w=302.5
+H2 | 1.1 宏观经济环境 | font=MicrosoftYaHeiUI | size=18.0 | color=#221f1f | x0=235.0 | w=145.1
+H3 | 1.1.1 规模以上工业增加值 | font=SimHei | size=11.0 | color=#243e8e | x0=86.5 | w=133.5
+H3 | 1.1.2 制造业采购经理指数 | font=SimHei | size=11.0 | color=#243e8e | x0=73.7 | w=133.5
+H3 | 1.1.3 中国物流业景气指数 | font=SimHei | size=11.0 | color=#243e8e | x0=90.7 | w=133.5
+H3 | 1.1.4 房地产开发及销售情况 | font=SimHei | size=11.0 | color=#243f8e | x0=73.7 | w=144.9
+H3 | 1.1.5 全国居民消费价格 | font=SimHei | size=11.0 | color=#243e8e | x0=89.9 | w=122.2
+H3 | 1.1.6 全国工业生产者出厂价格 | font=SimHei | size=11.0 | color=#243e8e | x0=73.7 | w=156.2
+H2 | 1.2 货币信贷情况 | font=MicrosoftYaHeiUI | size=18.0 | color=#221f1f | x0=215.1 | w=145.1
+H3 | 1.2.1 数据要点 | font=SimHei | size=11.0 | color=#243e8e | x0=50.5 | w=76.9
+H3 | 1.2.2 数据点评 | font=SimHei | size=11.0 | color=#243e8e | x0=93.5 | w=76.9
+--- 正文样式（长段落前几行） ---

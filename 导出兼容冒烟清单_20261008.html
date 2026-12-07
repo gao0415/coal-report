@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>煤炭工作台 导出兼容冒烟清单（2026-10-08）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f4f6fa; color: #1f2733; line-height: 1.7; padding: 24px 16px; }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  .hero { background: linear-gradient(135deg, #0c1220, #16305a); color: #e8f0fe; border-radius: 14px; padding: 22px 28px; margin-bottom: 18px; }
+  .hero h1 { font-size: 21px; }
+  .hero .sub { color: #94a8c8; font-size: 13px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(16,24,40,.08); }
+  h2 { font-size: 16px; margin: 18px 0 10px; padding-left: 10px; border-left: 4px solid #0ea5e9; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #dbe2ec; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #eef3fa; color: #0e2a47; white-space: nowrap; }
+  .ok { color: #15803d; font-weight: 700; }
+  .todo { color: #b45309; font-weight: 700; }
+  .pill { display: inline-block; border-radius: 10px; padding: 1px 9px; font-size: 12px; font-weight: 600; }
+  .pill-done { background: #dcfce7; color: #15803d; }
+  .pill-wait { background: #fff3e0; color: #c2410c; }
+  ul { padding-left: 20px; } li { margin: 3px 0; }
+  .foot { color: #64748b; font-size: 12px; margin-top: 20px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+  <h1>煤炭工作台 · 导出兼容冒烟清单</h1>
+  <div class="sub">用途：换机/换浏览器/WPS 场景下快速核对导出成品质量 · 生成日期：2026-10-08 · 配套工作台 v2.10.2</div>
+</div>
+
+<h2>一、实测记录（Chrome/豆包浏览器，已完成）</h2>
+<div class="card">
+  <table>
+    <tr><th>导出类型</th><th>触发方式</th><th>产物</th><th>实测结果</th></tr>
+    <tr><td>Word（富文本）</td><td>报告模块「更多 → 导出 Word（富文本）」</td><td>.docx</td><td class="ok">✅ 生成成功（7.6KB，36 段冒烟内容），文件名含期号信息</td></tr>
+    <tr><td>PDF（快速档）</td><td>顶部「导出PDF」（scale=2, 192dpi）</td><td>.pdf</td><td class="ok">✅ 生成成功（564KB，2 页），先弹封面确认框→确认后正常下载</td></tr>
+    <tr><td>PDF（高清档）</td><td>顶部「导出PDF」（scale=3, 288dpi）</td><td>.pdf</td><td class="ok">✅ 实测成功：1.24MB / 3 页（36 块冒烟内容，约 40s）；体积约为快速档 2.3 倍，真实长报告建议日常用快速档、定稿用高清档</td></tr>
+  </table>
+  <p style="font-size:12px;color:#475569;margin-top:8px;">说明：PDF 导出必经「封面信息确认」弹窗（可改期号/年月/封面上传），属设计行为；Word 导出不经弹窗。</p>
+</div>
+
+<h2>二、逐项核对表（请在目标环境打开导出的 Word / PDF 逐项打勾）</h2>
+<div class="card">
+  <table>
+    <tr><th>#</th><th>核对项</th><th>Word</th><th>PDF</th><th>关注点</th></tr>
+    <tr><td>1</td><td>封面页（期号/年月/封面图）</td><td>□</td><td>□</td><td>期号、年月与工作台封面一致；图片不拉伸变形</td></tr>
+    <tr><td>2</td><td>目录页</td><td>□</td><td>□</td><td>章节/小节条目齐全、页码或跳转正常</td></tr>
+    <tr><td>3</td><td>标题层级</td><td>□</td><td>□</td><td>章（一级）/节（二级）字号与预览一致，不串级</td></tr>
+    <tr><td>4</td><td>正文富文本</td><td>□</td><td>□</td><td>加粗/颜色/列表/引用等样式保留</td></tr>
+    <tr><td>5</td><td>表格块</td><td>□</td><td>□</td><td>行列不错位、合并单元格正常</td></tr>
+    <tr><td>6</td><td>图表块</td><td>□</td><td>□</td><td>图表完整可读（Word 中图表以图片呈现，字不糊）</td></tr>
+    <tr><td>7</td><td>图片块</td><td>□</td><td>□</td><td>所有图片可见、未丢失、无红叉</td></tr>
+    <tr><td>8</td><td>来源链接块</td><td>□</td><td>□</td><td>链接文字与样式保留</td></tr>
+    <tr><td>9</td><td>分页</td><td>—</td><td>□</td><td>无内容溢出页边、无大面积空白页</td></tr>
+    <tr><td>10</td><td>中文字体</td><td>□</td><td>□</td><td>无乱码、无缺字（方框）</td></tr>
+    <tr><td>11</td><td>文件可打开</td><td>□</td><td>□</td><td>WPS/Word/浏览器 PDF 阅读器均能正常打开</td></tr>
+  </table>
+</div>
+
+<h2>三、目标环境冒烟步骤（Edge / WPS 待执行）</h2>
+<div class="card">
+  <ul>
+    <li><b>准备</b>：打开工作台 → 报告排版 → 用含「表格、图表、图片、来源链接、封面图」的样稿（或新建期号完整填充）。</li>
+    <li><b>导出</b>：分别点击「导出 Word（富文本）」「导出PDF」（先用快速档，再试高清档），确认弹窗→下载。</li>
+    <li><b>核对</b>：在目标软件打开，按上表 11 项逐项打勾；任一「否」记录具体项与截图。</li>
+    <li><b>反馈</b>：将结果补录到本表（把 □ 改为 ✅/❌ 并注明软件版本），形成长期兼容基线。</li>
+  </ul>
+  <p style="font-size:12px;color:#b45309;font-weight:600;">已知要点：WPS 打开 Word 时图表/图片为嵌入位图，缩放清晰度以高清档导出为准；PDF 为位图合成，页数与预览分页一致。</p>
+</div>
+
+<h2>四、桌面端打开验证（2026-10-08 已实测）</h2>
+<div class="card">
+  <table>
+    <tr><th>文件</th><th>Word</th><th>WPS Office</th><th>Edge</th></tr>
+    <tr><td>导出的 .docx（富文本 Word）</td><td class="ok">✅ 打开正常（7.6KB），标题/期号/章节-小节层级完整渲染；因 WPS 同开弹「文件正在使用」，选只读打开正常</td><td class="ok">✅ 打开正常（本机 docx 默认程序为 WPS 文字），封面/章节0/小节0-0~0-2 渲染正常，字数36</td><td>—（docx 由 Word/WPS 负责）</td></tr>
+    <tr><td>导出的 .pdf（快速档）</td><td>—</td><td class="ok">✅ 打开正常（默认程序为 WPS PDF），3 页，封面含单位标识/标题/英文副标/工业插画</td><td class="ok">✅ 打开正常（Edge 内置阅读器，file:// 直开），第 1/3 页封面渲染正常</td></tr>
+  </table>
+  <p style="font-size:12px;color:#475569;margin-top:8px;">要点：① 同一 docx 被两个程序同时打开时，后开者收到「文件正在使用」锁提示，属 Office 正常行为，选只读即可查看；② 本机 .docx 默认程序为 WPS 文字、.pdf 默认程序为 WPS PDF，均验证通过；③ Word/WPS 打开时仅以内置渲染为准，未做逐项视觉比对。</p>
+</div>
+<h2>四、历史记录</h2>
+<div class="card">
+  <table>
+    <tr><th>日期</th><th>环境</th><th>Word</th><th>PDF</th><th>备注</th></tr>
+    <tr><td>2026-10-08</td><td>豆包浏览器（Chromium）+ Win11</td><td class="ok">✅ 7.6KB</td><td class="ok">✅ 564KB / 2页</td><td>冒烟内容：3 章 × 3 节 × 4 段纯文本</td></tr><tr><td>2026-10-08</td><td>桌面端实测（Word / WPS Office / Edge，Win11）</td><td class="ok">✅ Word、WPS 均打开正常</td><td class="ok">✅ WPS PDF、Edge 均打开正常</td><td>docx 双开触发只读锁提示，属正常行为</td></tr><tr><td>2026-10-08</td><td>高清档 PDF（scale=3）+ 备份包实测</td><td>—</td><td class="ok">✅ 1.24MB / 3 页（36 块，约 40s）</td><td>备份包 377,897B JSON 已移至 F 盘 backups 目录，结构有效（current+backups×10）</td></tr>
+  </table>
+</div>
+
+<div class="foot">导出兼容冒烟清单 · 煤炭工作台 v2.10.2 · 生成于 2026-10-08</div>
+</div>
+</body>
+</html>

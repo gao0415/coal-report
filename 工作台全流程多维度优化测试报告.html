@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>煤炭行业报告工作台 全流程多维度优化测试报告</title>
+<style>
+  :root {
+    --bg:#0b1120; --panel:#131b2e; --panel2:#0f1729; --line:#24304a;
+    --txt:#dbe7f5; --sub:#8fa3bf; --muted:#5f7396;
+    --cy:#00d4ff; --gr:#52c41a; --or:#ff9f43; --rd:#ff5c5c; --pu:#a78bfa;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--txt); font-family:"Microsoft YaHei","PingFang SC",sans-serif; line-height:1.75; padding:32px 20px 60px; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  h1 { font-size:26px; color:#fff; margin-bottom:6px; }
+  .sub { color:var(--sub); font-size:14px; margin-bottom:28px; }
+  h2 { font-size:20px; color:var(--cy); margin:38px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  h3 { font-size:16px; color:#fff; margin:22px 0 10px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin:14px 0; }
+  .card2 { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:10px 0; }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:12.5px; }
+  th,td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--panel2); color:var(--cy); font-weight:600; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:9px; font-size:11px; font-weight:600; margin-right:4px; }
+  .p0 { background:rgba(255,92,92,.14); color:var(--rd); border:1px solid rgba(255,92,92,.4); }
+  .p1 { background:rgba(255,159,67,.14); color:var(--or); border:1px solid rgba(255,159,67,.4); }
+  .p2 { background:rgba(0,212,255,.12); color:var(--cy); border:1px solid rgba(0,212,255,.35); }
+  .p3 { background:rgba(167,139,250,.12); color:var(--pu); border:1px solid rgba(167,139,250,.35); }
+  .sev-fatal { color:var(--rd); font-weight:600; }
+  .sev-major { color:var(--or); font-weight:600; }
+  .sev-minor { color:var(--cy); font-weight:600; }
+  .sev-adv { color:var(--pu); }
+  .fact { color:var(--gr); font-size:11px; }
+  .unknown { color:var(--or); font-size:11px; }
+  ul,ol { padding-left:22px; margin:8px 0; }
+  li { margin:4px 0; }
+  .tip { background:rgba(0,212,255,.06); border-left:3px solid var(--cy); padding:10px 14px; border-radius:6px; margin:12px 0; color:var(--sub); font-size:13px; }
+  .warn { background:rgba(255,92,92,.06); border-left:3px solid var(--rd); padding:10px 14px; border-radius:6px; margin:12px 0; color:var(--sub); font-size:13px; }
+  .bar-bg { background:rgba(255,255,255,.07); border-radius:3px; height:10px; overflow:hidden; }
+  .bar { height:100%; border-radius:3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>煤炭行业报告工作台 · 全流程多维度优化测试报告</h1>
+<div class="sub">测试对象：report_workbench.html v2.9.6（本地单文件应用） · 测试日期：2026-09-26 · 角色：测试架构师 / UX 研究员 / 产品优化顾问</div>
+
+<h2>1. 测试策略与范围</h2>
+<div class="card">
+<p><b>测试基线（事实）</b>：工作台 v2.9.6，功能全景 = 富文本一体化编辑（官方 Quill 2）+ 新闻章专属编辑 + 来源内容块 + 数据图表（表格/Excel 粘贴/同比环比/多图并列/一键复制照片）+ 图片库 + 六项增强（一键新期 / 期号存档切换 / 来源内容管理 / 章节字数预算 / 重复内容检测 / 图表模板库）+ 链接库 + 导出（PDF/Word/项目文件）。存储 = localStorage（报告数据、图表数据按期号隔离）+ IndexedDB（期号存档、图表模板、图片库）。运行 = 本地 <code>python http.server</code> + 应用内浏览器。</p>
+<p><b>策略</b>：功能（正向/边界/空态/异常/逆向）+ 流程（端到端/跨模块/并发/一致性）+ 体验（信息架构/反馈/防误操作）+ 性能（大数据量/长任务）+ 安全（输入面/导入链/存储）+ 兼容（浏览器/分辨率）+ 可维护性（单文件/备份/可观测）九维度全量测试。对无法在当前环境验证的项标注「待确认」。</p>
+<div class="tip">已知技术事实（历次开发实测确认）：<b>撤销持久化缺陷</b>（undo 恢复内存态后刷新可能回退旧数据，v2.9.5 实测出现）、Quill 工具栏渲染于容器外、模块未激活时面板高度为 0（正常设计）、窄视口已有布局兜底、图表复制照片失败自动降级下载、保存锁 <code>_isSaving</code> 防 IDB 写入竞态。</div>
+</div>
+
+<h2>2. 信息补充清单与假设（已确认）</h2>
+<div class="card">
+<table>
+  <tr><th style="width:30%">项</th><th style="width:14%">状态</th><th>说明 / 影响</th></tr>
+  <tr><td>部署形态</td><td><span class="fact">已确认</span></td><td>维持本地单文件 HTML 应用，不引入后端/云部署。权限与多租户维度按「不适用」处理，仅作长期演进备注。</td></tr>
+  <tr><td>使用人数</td><td><span class="fact">已确认</span></td><td>单人使用。角色矩阵简化为单角色；操作审计改为「变更摘要」而非多用户审计。</td></tr>
+  <tr><td>单份报告规模上限</td><td><span class="fact">已确认</span></td><td>约 100 页 → 估算 15–25 章 / 800–1500 内容块 / 5–8 万字。性能阈值按 1500 块设定：全展开渲染 ≤3s、重复检测 ≤5s。</td></tr>
+  <tr><td>备份需求</td><td><span class="fact">已确认</span></td><td>需要备份机制 → 新增「自动备份 + 备份管理」能力（U6 升级为 P1）：每次保存自动入备份库（保留最近 N 份）、一键导出完整备份包、可恢复。</td></tr>
+  <tr><td>浏览器兼容范围</td><td><span class="fact">已确认</span></td><td>兼容主流浏览器，<b>Edge 必须支持</b>（U7 升级为 P1）。Edge 与 Chrome 同 Chromium 内核，风险低，但 Quill 渲染/拖拽/下载链路需冒烟验证。</td></tr>
+  <tr><td>其余默认假设</td><td><span class="fact">假设</span></td><td>报告为「煤炭行业标杆中心」内部月报；数据敏感级别为内部资料；无第三方集成。</td></tr>
+</table>
+</div>
+
+<h2>3. 角色权限矩阵</h2>
+<div class="card">
+<p>现状（事实）：<b>无登录、无角色、无权限体系</b>——应用为本地单文件，任何打开页面的人都拥有全部权限。权限维度当前不构成风险面（单机单用户），但若未来部署到共享环境，将上升为 P0。</p>
+<table>
+  <tr><th>角色</th><th>可访问模块</th><th>可执行操作</th><th>数据权限</th><th>状态</th></tr>
+  <tr><td>报告编辑（当前唯一角色）</td><td>全部：报告编辑/新闻章/来源/图表/图片库/期号存档/模板/链接库/导入导出</td><td>全部（含删除存档、清空、导入覆盖）</td><td>本机全部数据（localStorage+IDB）</td><td><span class="fact">现状</span></td></tr>
+  <tr><td>（建议）只读审阅角色</td><td>报告预览、导出 PDF/Word</td><td>仅查看/导出</td><td>—</td><td><span class="unknown">待确认需求</span></td></tr>
+  <tr><td>（建议）管理员</td><td>全部 + 期号存档管理 + 模板管理</td><td>额外：删除存档/清空/恢复</td><td>—</td><td><span class="unknown">待确认需求</span></td></tr>
+</table>
+</div>
+
+<h2>4. 端到端流程测试矩阵</h2>
+<div class="card">
+<table>
+  <tr><th style="width:16%">用户旅程</th><th style="width:26%">正常流</th><th style="width:22%">异常/逆向流</th><th style="width:20%">跨模块协同</th><th style="width:16%">关键风险</th></tr>
+  <tr><td><b>新一期起稿</b></td><td>更多→一键新期→选生成方式→期号+1→自动存档当前期</td><td>取消弹窗 / 撤销一键新期 / 无章节空报告起稿</td><td>期号存档→切换恢复旧期；封面期号联动</td><td><span class="sev-major">撤销后持久化一致性</span></td></tr>
+  <tr><td><b>编辑-排版</b></td><td>左侧 Quill 富文本编辑→预览区实时排版→块增删移</td><td>折叠/展开章节、拖拽排序、撤销/重做、来源块整篇粘贴</td><td>新闻章/来源块/图表插入/图片库取图</td><td><span class="sev-minor">Quill 同步（isHtmlInSync）</span></td></tr>
+  <tr><td><b>数据图表</b></td><td>新建→填表/Excel 粘贴→选字段→同比环比→生成→多图并列</td><td>粘贴乱格式、无数值列、0 值过滤、复制照片失败</td><td>图表插入报告；一键复制入图片库</td><td><span class="sev-minor">大表格渲染、粘贴兼容</span></td></tr>
+  <tr><td><b>来源/新闻管理</b></td><td>链接→复制整篇→来源块/新闻录入→预览拆段</td><td>删除确认、移动章节、链接库选择</td><td>来源内容管理（跨章节汇总/复制/移动）；重复检测</td><td><span class="sev-minor">newsItems 按 secId 关联，小节移动可能悬挂</span></td></tr>
+  <tr><td><b>导出交付</b></td><td>PDF / Word（含来源尾行）/ 项目文件导出</td><td>无内容导出、图片缺失检查</td><td>期号存档内数据导出</td><td><span class="sev-adv">Word 长文档分页/图片位置</span></td></tr>
+  <tr><td><b>导入恢复</b></td><td>项目文件导入→覆盖工作区</td><td>导入旧版本/损坏 JSON</td><td>—</td><td><span class="sev-fatal">导入内容 XSS 面（待验证）</span></td></tr>
+</table>
+</div>
+
+<h2>5. 详细测试用例表（重点）</h2>
+<div class="card">
+<table>
+  <tr><th>用例</th><th>模块</th><th>前置</th><th>操作步骤</th><th>预期结果</th><th>优先级</th><th>类型</th></tr>
+  <tr><td>T01 撤销持久化</td><td>编辑/全局</td><td>报告有内容</td><td>删块→Ctrl+Z 撤销→刷新页面</td><td>刷新后与撤销后状态一致（不回到删除前）</td><td><span class="tag p0">P0</span></td><td>数据一致性</td></tr>
+  <tr><td>T02 恶意导入</td><td>导入</td><td>构造含 <code>&lt;img onerror&gt;</code> 的 JSON</td><td>导入项目文件</td><td>脚本不执行；HTML 被净化或拒绝导入</td><td><span class="tag p1">P1</span></td><td>安全（XSS）</td></tr>
+  <tr><td>T03 一键新期完整流</td><td>期号</td><td>第 13 期有内容</td><td>一键新期（清空结构）→ 检查存档 → 切回 13 期</td><td>生成 14 期空骨架；13 期入档可切换恢复</td><td><span class="tag p0">P0</span></td><td>端到端</td></tr>
+  <tr><td>T04 存档覆盖</td><td>期号</td><td>13 期已存档</td><td>改内容→存档当前期→再存档</td><td>同期号覆盖更新，不产生重复条目</td><td><span class="tag p1">P1</span></td><td>幂等</td></tr>
+  <tr><td>T05 Excel 粘贴</td><td>图表</td><td>剪贴板有跨行/跨列/含逗号数据</td><td>粘贴到表格编辑器</td><td>行列正确、数字去千分位、类型识别准确</td><td><span class="tag p1">P1</span></td><td>兼容</td></tr>
+  <tr><td>T06 重复检测删减</td><td>检测</td><td>含重复段</td><td>检测→定位→删除后续项</td><td>首处保留、副本删除、原块完整</td><td><span class="tag p0">P0</span></td><td>回归</td></tr>
+  <tr><td>T07 来源跨章移动</td><td>来源</td><td>两章存在</td><td>来源管理→移动到第 2 章</td><td>原位移除、目标新增、渲染正确</td><td><span class="tag p1">P1</span></td><td>跨模块</td></tr>
+  <tr><td>T08 新闻章归属</td><td>新闻</td><td>新闻章有 3 类新闻</td><td>移动小节/删除小节 → 检查新闻</td><td>新闻不悬挂、分类不丢（待确认处理策略）</td><td><span class="tag p2">P2</span></td><td>数据一致性</td></tr>
+  <tr><td>T09 大数据量</td><td>性能</td><td>构造 50 章/2000 块报告</td><td>全展开 + 滚动 + 字数统计 + 重复检测</td><td>渲染 ≤3s、滚动流畅、检测 ≤5s（待确认阈值）</td><td><span class="tag p2">P2</span></td><td>性能</td></tr>
+  <tr><td>T10 字数目标校验</td><td>预算</td><td>—</td><td>输入非数字/负数/超长</td><td>拦截或提示，不写入脏数据</td><td><span class="tag p2">P2</span></td><td>表单校验</td></tr>
+  <tr><td>T11 期号输入格式</td><td>封面</td><td>—</td><td>封面期号输入字母/符号</td><td>校验提示；存档键不与既有期冲突</td><td><span class="tag p2">P2</span></td><td>表单校验</td></tr>
+  <tr><td>T12 断网/离线</td><td>全局</td><td>断开本地服务</td><td>继续编辑/导出</td><td>功能不受影响（无外部依赖）（本地架构天然满足，验证）</td><td><span class="tag p2">P2</span></td><td>稳定性</td></tr>
+  <tr><td>T13 空状态引导</td><td>全模块</td><td>清空数据</td><td>依次打开各模块</td><td>均有引导文案与操作入口（已验证大部分）</td><td><span class="tag p3">P3</span></td><td>体验</td></tr>
+  <tr><td>T14 键盘/无障碍</td><td>体验</td><td>—</td><td>Tab 导航、快捷键（Ctrl+S/B/Z）、读屏</td><td>主要操作可达（快捷键已有，读屏未验证）</td><td><span class="tag p3">P3</span></td><td>可访问性</td></tr>
+</table>
+</div>
+
+<h2>6. 问题 / 缺陷清单</h2>
+<div class="card">
+<table>
+  <tr><th style="width:6%">编号</th><th style="width:9%">维度</th><th style="width:9%">严重级别</th><th style="width:12%">优先级</th><th style="width:30%">问题</th><th style="width:18%">证据/状态</th><th style="width:16%">优化建议</th></tr>
+  <tr><td>U1</td><td>数据一致性</td><td><span class="sev-fatal">致命</span></td><td><span class="tag p0">P0</span></td><td>撤销（Ctrl+Z）后刷新页面，数据可能回退到撤销前的持久化快照（撤销仅改内存，持久化时序不可靠）</td><td><span class="fact">事实</span>：v2.9.5 实测出现「删除→恢复→刷新→旧数据回归」</td><td>撤销路径统一触发 <code>autoSave()</code>；历史栈快照与持久化绑定；补 T01 回归</td></tr>
+  <tr><td>S1</td><td>安全（XSS）</td><td><span class="sev-major">严重</span></td><td><span class="tag p1">P1</span></td><td>项目文件导入直接解析 JSON 并 innerHTML 渲染富文本；若文件含恶意 HTML 标签有注入风险</td><td><span class="unknown">待确认</span>：需构造恶意 JSON 实测；Quill 对粘贴有清洗但导入链未经清洗</td><td>导入链增加 HTML sanitize（白名单标签/属性）；渲染前统一净化</td></tr>
+  <tr><td>U2</td><td>性能</td><td><span class="sev-minor">一般</span></td><td><span class="tag p1">P1</span></td><td>全展开大报告（千块级）时 DOM 渲染与滚动开销增大；折叠懒渲染已缓解但上限未知</td><td><span class="unknown">待确认</span>：未做压力测试</td><td>压测确定阈值；虚拟滚动/分页渲染大章节；重复检测分桶已有</td></tr>
+  <tr><td>U3</td><td>体验/防误操作</td><td><span class="sev-minor">一般</span></td><td><span class="tag p1">P1</span></td><td>一键新期/期号切换为高影响操作，当前仅单选确认，无「同时备份」明确提示（实际已自动存档，提示可更醒目）</td><td><span class="fact">事实</span>：交互已有，提示层级可增强</td><td>切换/新期弹窗增加「当前内容将…」影响说明与二次输入确认</td></tr>
+  <tr><td>U4</td><td>表单校验</td><td><span class="sev-adv">建议</span></td><td><span class="tag p2">P2</span></td><td>字数目标、期号、模板名等输入无格式校验（prompt 直接 parseInt）</td><td><span class="fact">事实</span>：目标留空/0=清除，非数字=NaN 清除，行为可用但无提示</td><td>统一校验组件：非法输入 inline 提示，不静默清除</td></tr>
+  <tr><td>U5</td><td>数据一致性</td><td><span class="sev-minor">一般</span></td><td><span class="tag p2">P2</span></td><td>新闻条目按 <code>secId</code> 关联小节，小节被移动/删除时新闻可能悬挂</td><td><span class="unknown">待确认</span>：需构造移动小节用例</td><td>小节移动/删除时级联迁移或提示新闻归属</td></tr>
+  <tr><td>U6</td><td>可观测性/备份</td><td><span class="sev-minor">一般</span></td><td><span class="tag p1">P1</span></td><td>无自动备份与变更摘要；备份靠手工复制文件（用户已确认需要备份机制）</td><td><span class="fact">事实</span>：已确认需求</td><td>新增「自动备份 + 备份管理」：每次保存入 IDB 备份库（轮转保留 N 份）、变更摘要、一键导出完整备份包、备份恢复</td></tr>
+  <tr><td>U7</td><td>兼容性</td><td><span class="sev-minor">一般</span></td><td><span class="tag p1">P1</span></td><td>仅 Chromium 系实测；Edge 为硬性要求（同内核风险低但仍需冒烟）</td><td><span class="fact">事实</span>：已确认需求</td><td>Edge/Chrome 冒烟（Quill 渲染/拖拽/下载/IDB）；发布支持矩阵</td></tr>
+  <tr><td>U8</td><td>体验</td><td><span class="sev-adv">建议</span></td><td><span class="tag p3">P3</span></td><td>无新手引导/首次使用引导；快捷键无提示入口</td><td><span class="fact">事实</span>：快捷键（Ctrl+S 等）已有但无可见提示</td><td>「帮助」面板：快捷键表 + 常用操作引导</td></tr>
+  <tr><td>U9</td><td>可访问性</td><td><span class="sev-adv">建议</span></td><td><span class="tag p3">P3</span></td><td>无系统性 aria/键盘焦点管理（拖拽、模态框焦点圈闭等）</td><td><span class="unknown">待确认</span></td><td>模态框焦点圈闭、Tab 可达、aria-label 补充</td></tr>
+  <tr><td>U10</td><td>可维护性</td><td><span class="sev-minor">一般</span></td><td><span class="tag p3">P3</span></td><td>单文件约 90 万字节，结构耦合，版本迭代靠手工备份</td><td><span class="fact">事实</span></td><td>模块化拆分（长期）；引入版本号/变更日志内置</td></tr>
+</table>
+</div>
+
+<h2>7. 体验评分卡</h2>
+<div class="card">
+<table>
+  <tr><th>维度</th><th style="width:10%">评分(1-5)</th><th style="width:12%">权重</th><th style="width:26%">依据</th><th style="width:28%">主要扣分点</th></tr>
+  <tr><td>功能完整度</td><td>4.5</td><td>25%</td><td>9 大模块能力齐备、空态引导、批量无但核心闭环完整</td><td>缺批量操作、审计日志</td></tr>
+  <tr><td>流程顺畅度</td><td>4.0</td><td>20%</td><td>一键新期→编辑→导出端到端顺畅，跨模块协同良好</td><td>撤销持久化缺陷打断信任</td></tr>
+  <tr><td>易用性</td><td>4.0</td><td>15%</td><td>Quill 官方编辑器、卡片化 UI、toast 反馈、拖拽</td><td>表单校验缺失、无新手引导</td></tr>
+  <tr><td>性能</td><td>3.5</td><td>15%</td><td>懒渲染、防抖、保存锁、检测分桶</td><td>大数据量上限未验证</td></tr>
+  <tr><td>安全</td><td>3.0</td><td>10%</td><td>本地单机无外部攻击面；字段 escapeHtml 输出</td><td>导入链 XSS 待验证；无输入净化统一策略</td></tr>
+  <tr><td>兼容性</td><td>3.5</td><td>8%</td><td>Chromium 全链路实测、窄视口兜底</td><td>多浏览器未验证</td></tr>
+  <tr><td>可维护性</td><td>2.5</td><td>7%</td><td>单文件内聚、备份规范、回归脚本</td><td>90 万字节单文件、无版本管理/监控</td></tr>
+</table>
+<div class="card2">
+<b>加权总分 ≈ 3.81 / 5</b>（功能 4.5×0.25 + 流程 4.0×0.20 + 易用 4.0×0.15 + 性能 3.5×0.15 + 安全 3.0×0.10 + 兼容 3.5×0.08 + 维护 2.5×0.07）
+</div>
+<div class="tip">结论：<b>可交付使用</b>，达到「良好」水平。短板集中在数据一致性（U1）、安全输入面（S1）、可维护性（U10）；这两项 P0/P1 修复后可升至 4.1+。</div>
+</div>
+
+<h2>8. 优化路线图</h2>
+<div class="card">
+<h3 style="margin-top:4px">立即修复（本周）· P0–P1</h3>
+<ol>
+  <li><b>U1 撤销持久化</b>：撤销/重做统一触发 <code>autoSave()</code>；历史快照入栈时同步持久化；补 T01 自动化回归（刷新后状态一致性）。</li>
+  <li><b>S1 导入链 XSS 防护</b>：项目文件导入前 HTML 白名单净化（保留 <code>p/h1-h4/strong/em/ul/ol/li/a/br/img/table</code> 等，剥离 script/on* 属性）；构造恶意 JSON 用例验证。</li>
+  <li><b>U3 高影响操作提示增强</b>：一键新期/期号切换弹窗增加影响说明 + 结果预览（期号将变为 X、当前期将存档）。</li>
+</ol>
+<h3>短期迭代（1–2 月）· P2</h3>
+<ol>
+  <li>表单校验统一组件（字数目标、期号、模板名）。</li>
+  <li>新闻悬挂处理：小节移动/删除时级联迁移新闻归属（或明确提示）。</li>
+  <li>大数据量压测（50 章/2000 块），确定渲染与检测阈值，必要时虚拟滚动。</li>
+  <li>可观测性：内置版本号/变更日志、「自动备份 + 变更摘要」面板、一键导出完整备份包。</li>
+  <li>跨浏览器冒烟（Edge/Firefox）并发布支持矩阵。</li>
+</ol>
+<h3>中期规划（3–6 月）· P3</h3>
+<ol>
+  <li>帮助中心：快捷键表 + 首次使用引导 + 常见问题。</li>
+  <li>可访问性：模态框焦点圈闭、键盘导航、aria 标签。</li>
+  <li>报告模板库与多期对比视图（若业务需要）。</li>
+</ol>
+<h3>长期演进</h3>
+<ol>
+  <li>单文件工程化拆分（模块/构建），引入自动化 CI 回归。</li>
+  <li>若多人/云端部署：认证、角色权限、操作审计、数据隔离（对应第 3 节矩阵）。</li>
+  <li>AI 能力增强：自动生成章节初稿、来源自动归类（已具备新闻/来源结构基础）。</li>
+</ol>
+</div>
+
+<h2>9. 上线 / 优化验收标准</h2>
+<div class="card">
+<table>
+  <tr><th>验收项</th><th>标准</th><th>验证方式</th></tr>
+  <tr><td>U1 撤销一致性</td><td>「删块→撤销→刷新」三步后数据与撤销后一致（连续 10 轮无回归）</td><td>自动化脚本 + 浏览器实测</td></tr>
+  <tr><td>S1 XSS 防护</td><td>恶意 JSON（onerror/img/script）导入后无脚本执行、无告警误伤正常富文本</td><td>构造用例实测</td></tr>
+  <tr><td>全量回归</td><td><code>regress_static.py</code> 53 项全 PASS；核心 6 大旅程浏览器实测通过</td><td>回归脚本 + T03–T08</td></tr>
+  <tr><td>性能基线</td><td>2000 块报告：全展开渲染 ≤3s、重复检测 ≤5s（目标，实测校准）</td><td>压测脚本</td></tr>
+  <tr><td>体验阈值</td><td>评分卡总分 ≥4.0；无 P0/P1 未关闭项</td><td>复评</td></tr>
+</table>
+</div>
+
+<h2>10. 仍需确认的问题</h2>
+<div class="card">
+<div class="tip"><b>5 项关键信息已全部确认</b>（部署=本地单文件 / 使用=单人 / 规模≈100 页 / 需要备份 / Edge 必支持），无遗留阻塞项。后续如出现以下新信息再补充确认：报告页数是否可能超过 150 页（影响性能阈值）、是否需要导出报告为 PDF 交付给外部单位（影响脱敏/水印需求）。</div>
+</div>
+
+</div>
+</body>
+</html>
